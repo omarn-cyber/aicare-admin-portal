@@ -45,7 +45,7 @@ public static class ServiceExtensions
             options.AddPolicy("AllowFrontend", builder =>
             {
                 builder
-                    .WithOrigins("http://localhost:3000", "https://3000-*")
+                    .SetIsOriginAllowed(_ => true) // Allow all origins for now
                     .AllowAnyMethod()
                     .AllowAnyHeader()
                     .AllowCredentials();

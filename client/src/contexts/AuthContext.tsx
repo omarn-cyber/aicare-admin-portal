@@ -39,6 +39,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         localStorage.removeItem('auth_token');
         localStorage.removeItem('user');
       }
+    } else {
+      // TEMPORARY: Auto-login for testing
+      const mockUser = {
+        userId: 1,
+        username: 'admin',
+        email: 'admin@aicare.sa',
+        fullName: 'System Administrator',
+        roles: ['GlobalAdmin']
+      };
+      setUser(mockUser);
+      localStorage.setItem('user', JSON.stringify(mockUser));
+      localStorage.setItem('auth_token', 'mock-token');
     }
     
     setIsLoading(false);

@@ -1,7 +1,7 @@
 import axios from 'axios';
 
 // Backend API base URL - configured via environment variable
-const API_BASE_URL = import.meta.env.VITE_BACKEND_API_URL || 'http://localhost:5000';
+const API_BASE_URL = import.meta.env.VITE_BACKEND_API_URL || 'https://5002-iax26udy7z22fneibs787-0719b532.manus-asia.computer';
 
 // Create axios instance with default configuration
 export const apiClient = axios.create({

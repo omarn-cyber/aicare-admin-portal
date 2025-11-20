@@ -15,6 +15,7 @@ import Workflows from "./pages/ace/Workflows";
 import WorkflowAssignments from "./pages/WorkflowAssignments";
 import Users from "./pages/users/Users";
 import Facilities from "./pages/users/Facilities";
+import FacilitiesNew from "./pages/FacilitiesNew";
 import Roles from "./pages/users/Roles";
 import AuditLogs from "./pages/AuditLogs";
 import Login from "./pages/Login";
@@ -65,6 +66,11 @@ function Router() {
         </ProtectedRoute>
       </Route>
       <Route path="/facilities">
+        <ProtectedRoute>
+          <FacilitiesNew />
+        </ProtectedRoute>
+      </Route>
+      <Route path="/facilities-old">
         <ProtectedRoute>
           <Facilities />
         </ProtectedRoute>
