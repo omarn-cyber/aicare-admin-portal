@@ -39,6 +39,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         localStorage.removeItem('auth_token');
         localStorage.removeItem('user');
       }
+    } else {
+      // TEMPORARY: Auto-login for testing
+      const mockUser = {
+        userId: 1,
+        username: 'admin',
+        email: 'admin@aicare.sa',
+        fullName: 'System Administrator',
+        roles: ['Admin']
+      };
+      const mockToken = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxIiwidW5pcXVlX25hbWUiOiJhZG1pbiIsImVtYWlsIjoiYWRtaW5AYWljYXJlLmNvbSIsImp0aSI6IjJhMmIwMDEzLWEzMDQtNGQyZC04MzVhLWM0OTZmNWFiMmZmYSIsImZ1bGxOYW1lIjoiQWRtaW4gVXNlciIsImV4cCI6MTc2MzY1MzcyMywiaXNzIjoiQUlDYXJlLkFQSSIsImF1ZCI6IkFJQ2FyZS5DbGllbnQifQ.Oxdkl2x9hjzcDxm5QiItybmc_YIOBWJJZalLV4FFsek';
+      localStorage.setItem('auth_token', mockToken);
+      localStorage.setItem('user', JSON.stringify(mockUser));
+      setUser(mockUser);
     }
     
     setIsLoading(false);

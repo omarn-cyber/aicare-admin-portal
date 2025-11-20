@@ -17,12 +17,14 @@ public class UnitOfWork : IUnitOfWork
         Users = new Repository<User>(_context);
         Roles = new Repository<Role>(_context);
         UserRoleAssignments = new Repository<UserRoleAssignment>(_context);
+        AIProviders = new Repository<AIProvider>(_context);
     }
 
     public IRepository<Facility> Facilities { get; }
     public IRepository<User> Users { get; }
     public IRepository<Role> Roles { get; }
     public IRepository<UserRoleAssignment> UserRoleAssignments { get; }
+    public IRepository<AIProvider> AIProviders { get; }
 
     public async Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
     {

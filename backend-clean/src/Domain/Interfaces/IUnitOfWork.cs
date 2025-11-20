@@ -8,6 +8,7 @@ public interface IUnitOfWork : IDisposable
     IRepository<User> Users { get; }
     IRepository<Role> Roles { get; }
     IRepository<UserRoleAssignment> UserRoleAssignments { get; }
+    IRepository<AIProvider> AIProviders { get; }
 
     Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
     Task BeginTransactionAsync(CancellationToken cancellationToken = default);

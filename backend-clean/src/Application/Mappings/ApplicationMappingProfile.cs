@@ -2,6 +2,7 @@ using AutoMapper;
 using AICare.Application.DTOs.Facilities;
 using AICare.Application.DTOs.Users;
 using AICare.Application.DTOs.Roles;
+using AICare.Application.DTOs.AIProvider;
 using AICare.Domain.Entities;
 
 namespace AICare.Application.Mappings;
@@ -26,5 +27,10 @@ public class ApplicationMappingProfile : Profile
         CreateMap<Role, RoleDto>();
         CreateMap<CreateRoleDto, Role>();
         CreateMap<UpdateRoleDto, Role>();
+
+        // AIProvider mappings
+        CreateMap<AIProvider, AIProviderDto>();
+        CreateMap<CreateAIProviderDto, AIProvider>();
+        CreateMap<UpdateAIProviderDto, AIProvider>();
     }
 }

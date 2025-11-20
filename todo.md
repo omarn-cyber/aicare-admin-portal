@@ -389,3 +389,73 @@
 - [ ] Test role delete
 - [ ] Test frontend CRUD operations end-to-end
 - [ ] Save checkpoint with User/Role CRUD complete
+
+
+## Phase 20: Clean Architecture Backend - Core Entity Implementation
+
+### Completed Entities
+- [x] User entity with CRUD operations (Domain, Application, API, Infrastructure)
+- [x] Role entity with CRUD operations (Domain, Application, API, Infrastructure)
+- [x] UserRoleAssignment entity (Domain, Infrastructure)
+- [x] Facility entity with CRUD operations (Domain, Application, API, Infrastructure)
+- [x] AIProvider entity with CRUD operations (Domain, Application, API, Infrastructure)
+- [x] JWT authentication with role claims
+- [x] Role-based authorization setup
+
+### Partially Completed Entities (Domain + DTOs only)
+- [x] Tool entity (Domain created)
+- [x] Tool DTOs (ToolDto, CreateToolDto, UpdateToolDto created)
+- [ ] Tool Service interface (IToolService) - NOT CREATED
+- [ ] Tool Service implementation (ToolService) - NOT CREATED
+- [ ] Tool Controller (ToolsController) - NOT CREATED
+- [ ] Tool EF Configuration - NOT CREATED
+- [ ] Tool Repository registration - NOT DONE
+- [ ] Tool AutoMapper mappings - NOT DONE
+- [ ] Tool DI registration - NOT DONE
+
+- [x] Prompt entity (Domain created)
+- [x] Prompt DTOs (PromptDto, CreatePromptDto, UpdatePromptDto created)
+- [ ] Prompt Service interface (IPromptService) - NOT CREATED
+- [ ] Prompt Service implementation (PromptService) - NOT CREATED
+- [ ] Prompt Controller (PromptsController) - NOT CREATED
+- [ ] Prompt EF Configuration - NOT CREATED
+- [ ] Prompt Repository registration - NOT DONE
+- [ ] Prompt AutoMapper mappings - NOT DONE
+- [ ] Prompt DI registration - NOT DONE
+
+- [x] Workflow entity (Domain created)
+- [x] Workflow DTOs (WorkflowDto, CreateWorkflowDto, UpdateWorkflowDto created)
+- [ ] Workflow Service interface (IWorkflowService) - NOT CREATED
+- [ ] Workflow Service implementation (WorkflowService) - NOT CREATED
+- [ ] Workflow Controller (WorkflowsController) - NOT CREATED
+- [ ] Workflow EF Configuration - NOT CREATED
+- [ ] Workflow Repository registration - NOT DONE
+- [ ] Workflow AutoMapper mappings - NOT DONE
+- [ ] Workflow DI registration - NOT DONE
+
+### Testing
+- [x] Backend compiles successfully
+- [x] Login API tested and working
+- [x] GET /api/users tested and working
+- [ ] AIProvider CRUD endpoints - NOT TESTED YET
+- [ ] Role creation API hanging issue - NEEDS FIX
+- [ ] Tool, Prompt, Workflow endpoints - NOT IMPLEMENTED YET
+
+### Known Issues
+- [ ] POST /api/roles hangs without response - NEEDS INVESTIGATION
+- [ ] Frontend routing to /users/list redirects to dashboard - NEEDS FIX
+- [ ] Frontend AuthContext has temporary mock user bypass - NEEDS REMOVAL AFTER TESTING
+
+### Next Steps
+1. Complete Tool, Prompt, Workflow service implementations
+2. Create controllers for Tool, Prompt, Workflow
+3. Create EF Core configurations for new entities
+4. Update IUnitOfWork and UnitOfWork with new repositories
+5. Update AutoMapper profile with new mappings
+6. Register services in DI container
+7. Create and run database migrations
+8. Test all new CRUD endpoints
+9. Fix role creation API issue
+10. Fix frontend routing issues
+11. Remove temporary auth bypass
+12. Save final checkpoint

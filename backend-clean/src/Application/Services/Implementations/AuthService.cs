@@ -47,7 +47,7 @@ public class AuthService : IAuthService
         user.RecordLogin();
 
         // Generate tokens
-        var token = GenerateJwtToken(user);
+        var token = await GenerateJwtTokenAsync(user);
         var refreshToken = GenerateRefreshToken();
         var refreshTokenExpiry = DateTime.UtcNow.AddDays(7);
 
@@ -95,7 +95,7 @@ public class AuthService : IAuthService
         await _unitOfWork.SaveChangesAsync();
 
         // Generate tokens
-        var token = GenerateJwtToken(user);
+        var token = await GenerateJwtTokenAsync(user);
         var refreshToken = GenerateRefreshToken();
         var refreshTokenExpiry = DateTime.UtcNow.AddDays(7);
 
@@ -123,7 +123,7 @@ public class AuthService : IAuthService
         }
 
         // Generate new tokens
-        var newToken = GenerateJwtToken(user);
+        var newToken = await GenerateJwtTokenAsync(user);
         var newRefreshToken = GenerateRefreshToken();
         var refreshTokenExpiry = DateTime.UtcNow.AddDays(7);
 
@@ -151,14 +151,22 @@ public class AuthService : IAuthService
         }
     }
 
-    private string GenerateJwtToken(User user)
+    private async Task<string> GenerateJwtTokenAsync(User user)
     {
         var jwtSettings = _configuration.GetSection("JwtSettings");
         var secretKey = jwtSettings["SecretKey"] ?? throw new InvalidOperationException("JWT SecretKey not configured");
         var issuer = jwtSettings["Issuer"] ?? "AICare";
         var audience = jwtSettings["Audience"] ?? "AICare";
 
-        var claims = new[]
+        // Load user roles
+        var userRoleAssignments = await _unitOfWork.UserRoleAssignments.GetAllAsync();
+        var userRoles = userRoleAssignments.Where(ura => ura.UserId == user.Id && !ura.IsDeleted && !ura.IsExpired()).ToList();
+        
+        var roleIds = userRoles.Select(ur => ur.RoleId).ToList();
+        var allRoles = await _unitOfWork.Roles.GetAllAsync();
+        var roles = allRoles.Where(r => roleIds.Contains(r.Id) && !r.IsDeleted).ToList();
+
+        var claims = new List<Claim>
         {
             new Claim(JwtRegisteredClaimNames.Sub, user.Id.ToString()),
             new Claim(JwtRegisteredClaimNames.UniqueName, user.Username),
@@ -166,6 +174,12 @@ public class AuthService : IAuthService
             new Claim(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString()),
             new Claim("fullName", user.FullName)
         };
+        
+        // Add role claims
+        foreach (var role in roles)
+        {
+            claims.Add(new Claim("role", role.Name));
+        }
 
         var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(secretKey));
         var credentials = new SigningCredentials(key, SecurityAlgorithms.HmacSha256);
