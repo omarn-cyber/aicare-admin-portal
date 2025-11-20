@@ -4,6 +4,8 @@ import NotFound from "@/pages/NotFound";
 import { Route, Switch } from "wouter";
 import ErrorBoundary from "./components/ErrorBoundary";
 import { ThemeProvider } from "./contexts/ThemeContext";
+import { AuthProvider } from "./contexts/AuthContext";
+import ProtectedRoute from "./components/ProtectedRoute";
 import Dashboard from "./pages/Home";
 import ApiDefinitions from "./pages/uil/ApiDefinitions";
 import IntegrationProfiles from "./pages/uil/IntegrationProfiles";
@@ -15,21 +17,73 @@ import Users from "./pages/users/Users";
 import Facilities from "./pages/users/Facilities";
 import Roles from "./pages/users/Roles";
 import AuditLogs from "./pages/AuditLogs";
+import Login from "./pages/Login";
+import LLMProviders from "./pages/settings/LLMProviders";
 
 function Router() {
   return (
     <Switch>
-      <Route path={"/"} component={Dashboard} />
-      <Route path={"/uil/api-definitions"} component={ApiDefinitions} />
-      <Route path={"/uil/integration-profiles"} component={IntegrationProfiles} />
-      <Route path={"/ace/prompts"} component={Prompts} />
-      <Route path={"/ace/tools"} component={Tools} />
-      <Route path={"/ace/workflows"} component={Workflows} />
-      <Route path={"/assignments"} component={WorkflowAssignments} />
-      <Route path={"/users/list"} component={Users} />
-      <Route path={"/facilities"} component={Facilities} />
-      <Route path={"/roles"} component={Roles} />
-      <Route path={"/audit-logs"} component={AuditLogs} />
+      <Route path="/login" component={Login} />
+      <Route path="/">
+        <ProtectedRoute>
+          <Dashboard />
+        </ProtectedRoute>
+      </Route>
+      <Route path="/uil/api-definitions">
+        <ProtectedRoute>
+          <ApiDefinitions />
+        </ProtectedRoute>
+      </Route>
+      <Route path="/uil/integration-profiles">
+        <ProtectedRoute>
+          <IntegrationProfiles />
+        </ProtectedRoute>
+      </Route>
+      <Route path="/ace/prompts">
+        <ProtectedRoute>
+          <Prompts />
+        </ProtectedRoute>
+      </Route>
+      <Route path="/ace/tools">
+        <ProtectedRoute>
+          <Tools />
+        </ProtectedRoute>
+      </Route>
+      <Route path="/ace/workflows">
+        <ProtectedRoute>
+          <Workflows />
+        </ProtectedRoute>
+      </Route>
+      <Route path="/assignments">
+        <ProtectedRoute>
+          <WorkflowAssignments />
+        </ProtectedRoute>
+      </Route>
+      <Route path="/users/list">
+        <ProtectedRoute>
+          <Users />
+        </ProtectedRoute>
+      </Route>
+      <Route path="/facilities">
+        <ProtectedRoute>
+          <Facilities />
+        </ProtectedRoute>
+      </Route>
+      <Route path="/roles">
+        <ProtectedRoute>
+          <Roles />
+        </ProtectedRoute>
+      </Route>
+      <Route path="/audit-logs">
+        <ProtectedRoute>
+          <AuditLogs />
+        </ProtectedRoute>
+      </Route>
+      <Route path="/settings/llm-providers">
+        <ProtectedRoute>
+          <LLMProviders />
+        </ProtectedRoute>
+      </Route>
       <Route path={"/404"} component={NotFound} />
       <Route component={NotFound} />
     </Switch>
@@ -40,10 +94,12 @@ function App() {
   return (
     <ErrorBoundary>
       <ThemeProvider defaultTheme="light">
-        <TooltipProvider>
-          <Toaster />
-          <Router />
-        </TooltipProvider>
+        <AuthProvider>
+          <TooltipProvider>
+            <Toaster />
+            <Router />
+          </TooltipProvider>
+        </AuthProvider>
       </ThemeProvider>
     </ErrorBoundary>
   );

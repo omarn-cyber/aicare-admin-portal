@@ -154,4 +154,13 @@ export const api = {
     getAll: (params?: { startDate?: string; endDate?: string; userId?: number; actionType?: string }) =>
       apiClient.get('/api/audit', { params }),
   },
+
+  // LLM Provider Configuration
+  llmProviders: {
+    getAll: () => apiClient.get('/api/providers/list'),
+    getById: (id: string) => apiClient.get(`/api/providers/${id}`),
+    create: (data: any) => apiClient.post('/api/providers', data),
+    update: (id: string, data: any) => apiClient.put(`/api/providers/${id}`, data),
+    delete: (id: string) => apiClient.delete(`/api/providers/${id}`),
+  },
 };

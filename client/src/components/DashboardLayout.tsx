@@ -11,9 +11,14 @@ import {
   Activity,
   Menu,
   X,
+  LogOut,
+  Settings,
+  Brain,
 } from "lucide-react";
 import { useState } from "react";
 import { Link, useLocation } from "wouter";
+import { useAuth } from "@/contexts/AuthContext";
+import { toast } from "sonner";
 import { Button } from "./ui/button";
 import { APP_TITLE } from "@/const";
 
@@ -69,6 +74,14 @@ const navigation: NavItem[] = [
     href: "/audit-logs",
     icon: Activity,
   },
+  {
+    title: "Settings",
+    href: "/settings",
+    icon: Settings,
+    children: [
+      { title: "LLM Providers", href: "/settings/llm-providers", icon: Brain },
+    ],
+  },
 ];
 
 interface DashboardLayoutProps {
@@ -77,7 +90,15 @@ interface DashboardLayoutProps {
 
 export default function DashboardLayout({ children }: DashboardLayoutProps) {
   const [location] = useLocation();
+  const [, setLocation] = useLocation();
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const { user, logout } = useAuth();
+
+  const handleLogout = () => {
+    logout();
+    toast.success('Logged out successfully');
+    setLocation('/login');
+  };
 
   const isActive = (href: string) => {
     if (href === "/") {
@@ -182,9 +203,23 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
 
           <div className="flex-1" />
 
-          {/* User menu placeholder */}
-          <div className="flex items-center gap-2">
-            <span className="text-sm text-muted-foreground">Global Admin</span>
+          {/* User info and logout */}
+          <div className="flex items-center gap-4">
+            {user && (
+              <div className="text-sm">
+                <div className="font-medium text-foreground">{user.fullName || user.username}</div>
+                <div className="text-xs text-muted-foreground">{user.email}</div>
+              </div>
+            )}
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={handleLogout}
+              className="text-muted-foreground hover:text-foreground"
+            >
+              <LogOut className="h-4 w-4 mr-2" />
+              Logout
+            </Button>
           </div>
         </header>
 
