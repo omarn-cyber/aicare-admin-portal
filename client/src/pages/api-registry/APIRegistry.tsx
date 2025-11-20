@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { uilConnectorApi, UILConnector } from "@/lib/api-client";
 import { toast } from "sonner";
 import DashboardLayout from "@/components/DashboardLayout";
+import AddExternalAPIDialog from "@/components/AddExternalAPIDialog";
 // Tabs removed - using custom implementation
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -111,22 +112,23 @@ export default function APIRegistry() {
   const [externalAPIs, setExternalAPIs] = useState<UILConnector[]>([]);
   const [isLoading, setIsLoading] = useState(true);
 
+  // Load connectors function
+  const loadConnectors = async () => {
+    try {
+      setIsLoading(true);
+      const connectors = await uilConnectorApi.getAll();
+      setExternalAPIs(connectors);
+    } catch (error) {
+      console.error('Failed to fetch UIL connectors:', error);
+      toast.error('Failed to load external APIs');
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
   // Fetch UIL Connectors from backend
   useEffect(() => {
-    const fetchConnectors = async () => {
-      try {
-        setIsLoading(true);
-        const connectors = await uilConnectorApi.getAll();
-        setExternalAPIs(connectors);
-      } catch (error) {
-        console.error('Failed to fetch UIL connectors:', error);
-        toast.error('Failed to load external APIs');
-      } finally {
-        setIsLoading(false);
-      }
-    };
-
-    fetchConnectors();
+    loadConnectors();
   }, []);
 
   const handleTestConnection = async (id: number) => {
@@ -172,10 +174,7 @@ export default function APIRegistry() {
               Centralized governance for all platform APIs - internal and external
             </p>
           </div>
-          <Button>
-            <Plus className="mr-2 h-4 w-4" />
-            Add External API
-          </Button>
+          <AddExternalAPIDialog onSuccess={loadConnectors} />
         </div>
 
         {/* Stats Cards */}

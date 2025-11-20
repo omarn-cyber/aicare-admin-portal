@@ -60,10 +60,13 @@ export interface CreateUILConnectorDto {
   description?: string;
   provider?: string;
   authType: string;
-  dataClassification: string;
+  encryptedCredentials?: string;
+  dataClassification?: string;
   rateLimitPerHour?: number;
   timeoutSeconds?: number;
   endpoints?: any[];
+  documentation?: string;
+  completenessPercentage?: number;
 }
 
 export const uilConnectorApi = {

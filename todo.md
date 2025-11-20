@@ -657,3 +657,15 @@
 - [x] Test Internal APIs tab displays correctly
 - [x] Test External APIs tab displays real backend data
 - [x] Verify tab switching works smoothly
+
+
+## Phase 28: Add External API Dialog
+- [x] Create AddExternalAPIDialog component with form fields
+- [x] Add name, type, provider, baseUrl, authType fields
+- [x] Create endpoints array builder (add/remove endpoint rows)
+- [x] Add form validation with real-time feedback
+- [x] Calculate completeness percentage as user fills form
+- [x] Add "Upload OpenAPI Spec" button for auto-fill (UI only)
+- [x] Integrate with POST /api/uil-connectors endpoint
+- [x] Show success/error toast notifications
+- [ ] Test dialog with various input combinations
