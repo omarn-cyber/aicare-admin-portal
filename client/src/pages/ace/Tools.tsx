@@ -31,7 +31,7 @@ import EmptyState from "@/components/EmptyState";
 import { Badge } from "@/components/ui/badge";
 
 interface Tool {
-  toolId: number;
+  toolId: string;
   name: string;
   description: string;
 }
