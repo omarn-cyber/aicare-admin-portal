@@ -1,4 +1,6 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { uilConnectorApi, UILConnector } from "@/lib/api-client";
+import { toast } from "sonner";
 import DashboardLayout from "@/components/DashboardLayout";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -74,45 +76,7 @@ const internalAPIs = [
   },
 ];
 
-// Mock data for External APIs (UIL Connectors - would come from backend)
-const externalAPIs = [
-  {
-    id: 1,
-    name: "Epic FHIR API",
-    apiType: "FHIR",
-    provider: "Epic Systems",
-    baseUrl: "https://fhir.epic.com/interconnect-fhir-oauth/api/FHIR/R4",
-    status: "Draft",
-    completenessPercentage: 60,
-    connectionTestPassed: false,
-    isActive: false,
-    endpointCount: 0,
-  },
-  {
-    id: 2,
-    name: "LabCorp Test Results API",
-    apiType: "REST",
-    provider: "LabCorp",
-    baseUrl: "https://api.labcorp.com/v1",
-    status: "Draft",
-    completenessPercentage: 45,
-    connectionTestPassed: false,
-    isActive: false,
-    endpointCount: 0,
-  },
-  {
-    id: 3,
-    name: "Pharmacy Benefit Manager API",
-    apiType: "REST",
-    provider: "PBM Solutions",
-    baseUrl: "https://api.pbm.example.com/v2",
-    status: "Draft",
-    completenessPercentage: 30,
-    connectionTestPassed: false,
-    isActive: false,
-    endpointCount: 0,
-  },
-];
+
 
 const getMethodBadgeColor = (method: string) => {
   const colors: Record<string, string> = {
@@ -144,6 +108,44 @@ const getCompletenessColor = (percentage: number) => {
 export default function APIRegistry() {
   const [searchTerm, setSearchTerm] = useState("");
   const [activeTab, setActiveTab] = useState("internal");
+  const [externalAPIs, setExternalAPIs] = useState<UILConnector[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+
+  // Fetch UIL Connectors from backend
+  useEffect(() => {
+    const fetchConnectors = async () => {
+      try {
+        setIsLoading(true);
+        const connectors = await uilConnectorApi.getAll();
+        setExternalAPIs(connectors);
+      } catch (error) {
+        console.error('Failed to fetch UIL connectors:', error);
+        toast.error('Failed to load external APIs');
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    fetchConnectors();
+  }, []);
+
+  const handleTestConnection = async (id: number) => {
+    try {
+      toast.info('Testing connection...');
+      const result = await uilConnectorApi.testConnection(id);
+      if (result.success) {
+        toast.success('Connection test successful!');
+        // Refresh the list to show updated status
+        const connectors = await uilConnectorApi.getAll();
+        setExternalAPIs(connectors);
+      } else {
+        toast.error(`Connection test failed: ${result.message}`);
+      }
+    } catch (error: any) {
+      console.error('Connection test error:', error);
+      toast.error(error.response?.data?.error || 'Connection test failed');
+    }
+  };
 
   const filteredInternalAPIs = internalAPIs.filter(
     (api) =>
@@ -337,14 +339,26 @@ export default function APIRegistry() {
                     </TableRow>
                   </TableHeader>
                   <TableBody>
-                    {filteredExternalAPIs.map((api) => (
+                    {isLoading ? (
+                      <TableRow>
+                        <TableCell colSpan={8} className="text-center py-8 text-muted-foreground">
+                          Loading external APIs...
+                        </TableCell>
+                      </TableRow>
+                    ) : filteredExternalAPIs.length === 0 ? (
+                      <TableRow>
+                        <TableCell colSpan={8} className="text-center py-8 text-muted-foreground">
+                          No external APIs found
+                        </TableCell>
+                      </TableRow>
+                    ) : filteredExternalAPIs.map((api) => (
                       <TableRow key={api.id}>
                         <TableCell className="font-medium">{api.name}</TableCell>
                         <TableCell>
                           <Badge variant="outline">{api.apiType}</Badge>
                         </TableCell>
                         <TableCell className="text-sm text-muted-foreground">
-                          {api.provider}
+                          {api.provider || 'N/A'}
                         </TableCell>
                         <TableCell className="font-mono text-xs max-w-xs truncate">
                           {api.baseUrl}
@@ -377,7 +391,11 @@ export default function APIRegistry() {
                         </TableCell>
                         <TableCell>
                           <div className="flex gap-2">
-                            <Button size="sm" variant="outline">
+                            <Button 
+                              size="sm" 
+                              variant="outline"
+                              onClick={() => handleTestConnection(api.id)}
+                            >
                               <TestTube className="h-3 w-3 mr-1" />
                               Test
                             </Button>
