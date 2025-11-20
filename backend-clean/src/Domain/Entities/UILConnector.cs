@@ -206,6 +206,40 @@ public class UILConnector : BaseEntity
         SetUpdatedInfo(updatedBy);
     }
 
+    public void CalculateAndUpdateCompleteness(string updatedBy)
+    {
+        int totalFields = 20; // Total important fields for completeness
+        int filledFields = 0;
+        var missingFields = new List<string>();
+
+        // Required fields (always counted)
+        if (!string.IsNullOrWhiteSpace(Name)) filledFields++; else missingFields.Add("Name");
+        if (!string.IsNullOrWhiteSpace(ApiType)) filledFields++; else missingFields.Add("ApiType");
+        if (!string.IsNullOrWhiteSpace(BaseUrl)) filledFields++; else missingFields.Add("BaseUrl");
+        if (!string.IsNullOrWhiteSpace(AuthType)) filledFields++; else missingFields.Add("AuthType");
+
+        // Optional but important fields
+        if (!string.IsNullOrWhiteSpace(Description)) filledFields++; else missingFields.Add("Description");
+        if (!string.IsNullOrWhiteSpace(Provider)) filledFields++; else missingFields.Add("Provider");
+        if (!string.IsNullOrWhiteSpace(EncryptedCredentials)) filledFields++; else missingFields.Add("Credentials");
+        if (RateLimitPerHour > 0) filledFields++; else missingFields.Add("RateLimitPerHour");
+        if (TimeoutSeconds > 0) filledFields++; else missingFields.Add("TimeoutSeconds");
+        if (Endpoints != null && Endpoints.Any()) filledFields++; else missingFields.Add("Endpoints");
+        if (!string.IsNullOrWhiteSpace(DocumentationSource)) filledFields++; else missingFields.Add("Documentation");
+        if (!string.IsNullOrWhiteSpace(DataClassification)) filledFields++; else missingFields.Add("DataClassification");
+        if (!string.IsNullOrWhiteSpace(TLSVersion)) filledFields++; else missingFields.Add("TLSVersion");
+        if (MaxRetries > 0) filledFields++; else missingFields.Add("MaxRetries");
+        if (!string.IsNullOrWhiteSpace(RetryBackoffStrategy)) filledFields++; else missingFields.Add("RetryBackoffStrategy");
+        if (CircuitBreakerEnabled) filledFields++; else missingFields.Add("CircuitBreakerEnabled");
+        if (AuditLoggingEnabled) filledFields++; else missingFields.Add("AuditLoggingEnabled");
+        if (ComplianceTags != null && ComplianceTags.Any()) filledFields++; else missingFields.Add("ComplianceTags");
+        if (!string.IsNullOrWhiteSpace(TokenRefreshLogic)) filledFields++; else missingFields.Add("TokenRefreshLogic");
+        if (!string.IsNullOrWhiteSpace(OriginalSpecificationFile)) filledFields++; else missingFields.Add("OriginalSpecificationFile");
+
+        int percentage = (int)Math.Round((double)filledFields / totalFields * 100);
+        UpdateCompleteness(percentage, missingFields, new List<string>(), updatedBy);
+    }
+
     public void RecordTestResult(
         bool passed,
         string? sampleRequest,

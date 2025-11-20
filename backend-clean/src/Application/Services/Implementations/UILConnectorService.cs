@@ -101,6 +101,9 @@ public class UILConnectorService : IUILConnectorService
             connector.SetDocumentationSource(dto.DocumentationSource, null, createdBy);
         }
 
+        // Calculate completeness percentage based on filled fields
+        connector.CalculateAndUpdateCompleteness(createdBy);
+
         await _unitOfWork.UILConnectors.AddAsync(connector);
         await _unitOfWork.SaveChangesAsync();
 
@@ -177,6 +180,9 @@ public class UILConnectorService : IUILConnectorService
                 connector.AddEndpoint(endpoint, updatedBy);
             }
         }
+
+        // Recalculate completeness percentage after update
+        connector.CalculateAndUpdateCompleteness(updatedBy);
 
         await _unitOfWork.UILConnectors.UpdateAsync(connector);
         await _unitOfWork.SaveChangesAsync();
