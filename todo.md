@@ -263,3 +263,73 @@
 - [x] Create AutoMapper profiles for all entities
 - [x] Configure dependency injection
 - [ ] Test all services compile successfully
+
+
+## Phase 19: JWT Authentication Implementation (Clean Architecture Backend)
+
+### Domain Layer
+- [x] Create User entity with password hashing support
+- [x] Create Role entity with permissions JSON field
+- [x] Create UserRoleAssignment entity for many-to-many relationship
+- [x] Add IAuthService interface to Domain/Interfaces
+- [x] Add IPasswordHasher interface to Domain/Interfaces
+
+### Application Layer
+- [x] Create LoginDto (username, password)
+- [x] Create RegisterDto (username, email, password, firstName, lastName)
+- [x] Create AuthResponseDto (token, refreshToken, user)
+- [ ] Create User DTOs (UserDto, CreateUserDto, UpdateUserDto)
+- [ ] Create Role DTOs (RoleDto, CreateRoleDto, UpdateRoleDto)
+- [x] Implement IAuthService with JWT token generation
+- [ ] Implement IUserService interface and UserService
+- [ ] Implement IRoleService interface and RoleService
+- [ ] Add AutoMapper profiles for User/Role entities
+- [ ] Add FluentValidation validators for auth DTOs
+
+### Infrastructure Layer
+- [x] Install BCrypt.Net-Next package
+- [x] Install Microsoft.AspNetCore.Authentication.JwtBearer package
+- [x] Create User EF Core configuration (map to Users table)
+- [x] Create Role EF Core configuration (map to Roles table)
+- [x] Create UserRoleAssignment EF Core configuration
+- [x] Implement PasswordHasher service with BCrypt
+- [x] Create EF Core migration for User, Role, UserRoleAssignment tables
+- [x] Update DbSeeder with default admin user (admin/Admin@123)
+- [ ] Update DbSeeder with default roles (Admin, FacilityAdmin, User)
+- [x] Apply migration to database
+
+### API Layer
+- [x] Create AuthController with Login endpoint
+- [x] Create AuthController with Register endpoint
+- [x] Create AuthController with RefreshToken endpoint
+- [ ] Create UsersController with CRUD endpoints
+- [ ] Create RolesController with CRUD endpoints
+- [x] Add JWT configuration to appsettings.json
+- [x] Configure JWT authentication in Program.cs
+- [x] Add [Authorize] attribute to FacilitiesController
+- [ ] Update Swagger to support JWT bearer tokens
+- [ ] Test API endpoints with Postman/curl
+
+### Frontend Integration
+- [x] Remove temporary auth bypass from AuthContext
+- [ ] Implement real login API call in AuthContext
+- [ ] Implement real register API call
+- [x] Add JWT token storage in localStorage
+- [ ] Add token refresh logic (before expiration)
+- [x] Update API client to include Authorization header
+- [ ] Add token expiration handling (redirect to login)
+- [ ] Test login flow end-to-end
+- [ ] Test protected routes (redirect if not authenticated)
+- [ ] Test logout (clear token, redirect to login)
+
+### Testing & Verification
+- [ ] Test user registration with validation
+- [x] Test login with correct credentials
+- [ ] Test login with incorrect credentials
+- [x] Test accessing protected endpoint without token (401)
+- [x] Test accessing protected endpoint with valid token (200)
+- [ ] Test accessing protected endpoint with expired token (401)
+- [ ] Test role-based authorization (Admin vs User)
+- [ ] Test token refresh flow
+- [ ] Verify password is hashed in database (not plaintext)
+- [ ] Save checkpoint with complete authentication system

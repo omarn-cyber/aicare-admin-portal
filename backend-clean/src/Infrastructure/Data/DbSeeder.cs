@@ -1,14 +1,35 @@
 using AICare.Domain.Entities;
 using AICare.Domain.Enums;
+using AICare.Domain.Interfaces;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace AICare.Infrastructure.Data;
 
 public static class DbSeeder
 {
-    public static async Task SeedAsync(ApplicationDbContext context)
+    public static async Task SeedAsync(ApplicationDbContext context, IServiceProvider serviceProvider)
     {
-        // Check if data already exists
+        // Seed Admin User
+        if (!await context.Users.AnyAsync())
+        {
+            var passwordHasher = serviceProvider.GetRequiredService<IPasswordHasher>();
+            var adminPasswordHash = passwordHasher.HashPassword("Admin@123");
+
+            var adminUser = User.Create(
+                "admin",
+                "admin@aicare.com",
+                adminPasswordHash,
+                "System",
+                "Admin",
+                "User"
+            );
+
+            await context.Users.AddAsync(adminUser);
+            await context.SaveChangesAsync();
+        }
+
+        // Check if facilities already exist
         if (await context.Facilities.AnyAsync())
             return;
 

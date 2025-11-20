@@ -1,11 +1,13 @@
 using AICare.Application.DTOs.Facilities;
 using AICare.Application.Services.Interfaces;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace AICare.API.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
+[Authorize]
 public class FacilitiesController : ControllerBase
 {
     private readonly IFacilityService _facilityService;

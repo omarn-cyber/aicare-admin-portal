@@ -129,3 +129,5 @@
 /home/ubuntu/aicare-admin-portal/backend-clean/src/API/obj/Debug/net8.0/AICare.API.pdb
 /home/ubuntu/aicare-admin-portal/backend-clean/src/API/obj/Debug/net8.0/AICare.API.genruntimeconfig.cache
 /home/ubuntu/aicare-admin-portal/backend-clean/src/API/obj/Debug/net8.0/ref/AICare.API.dll
+/home/ubuntu/aicare-admin-portal/backend-clean/src/API/bin/Debug/net8.0/Microsoft.Extensions.Configuration.Abstractions.dll
+/home/ubuntu/aicare-admin-portal/backend-clean/src/API/bin/Debug/net8.0/Microsoft.Extensions.Primitives.dll

@@ -14,6 +14,8 @@ public class User : BaseEntity
     public DateTime? LastLoginAt { get; private set; }
     public string? PreferredLanguage { get; private set; }
     public string? TimeZone { get; private set; }
+    public string? RefreshToken { get; private set; }
+    public DateTime? RefreshTokenExpiresAt { get; private set; }
 
     // Navigation properties
     public virtual ICollection<UserRoleAssignment> RoleAssignments { get; private set; } = new HashSet<UserRoleAssignment>();
@@ -85,6 +87,25 @@ public class User : BaseEntity
 
     public void Activate() => IsActive = true;
     public void Deactivate() => IsActive = false;
+
+    public void SetRefreshToken(string refreshToken, DateTime expiresAt)
+    {
+        RefreshToken = refreshToken;
+        RefreshTokenExpiresAt = expiresAt;
+    }
+
+    public void ClearRefreshToken()
+    {
+        RefreshToken = null;
+        RefreshTokenExpiresAt = null;
+    }
+
+    public bool IsRefreshTokenValid()
+    {
+        return !string.IsNullOrEmpty(RefreshToken)
+            && RefreshTokenExpiresAt.HasValue
+            && RefreshTokenExpiresAt.Value > DateTime.UtcNow;
+    }
 
     public string FullName => $"{FirstName} {LastName}".Trim();
 }

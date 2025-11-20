@@ -4,9 +4,9 @@ namespace AICare.Domain.Entities;
 
 public class UserRoleAssignment : BaseEntity
 {
-    public Guid UserId { get; private set; }
-    public Guid RoleId { get; private set; }
-    public Guid FacilityId { get; private set; }
+    public int UserId { get; private set; }
+    public int RoleId { get; private set; }
+    public int FacilityId { get; private set; }
     public DateTime? ExpiresAt { get; private set; }
 
     // Navigation properties
@@ -17,9 +17,9 @@ public class UserRoleAssignment : BaseEntity
     private UserRoleAssignment() : base() { }
 
     public static UserRoleAssignment Create(
-        Guid userId,
-        Guid roleId,
-        Guid facilityId,
+        int userId,
+        int roleId,
+        int facilityId,
         string createdBy,
         DateTime? expiresAt = null)
     {

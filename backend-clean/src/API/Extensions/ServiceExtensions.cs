@@ -17,6 +17,7 @@ public static class ServiceExtensions
 
         // Application Services
         services.AddScoped<IFacilityService, FacilityService>();
+        services.AddScoped<IAuthService, AuthService>();
 
         return services;
     }
@@ -34,6 +35,9 @@ public static class ServiceExtensions
 
         // Repositories
         services.AddScoped<IUnitOfWork, UnitOfWork>();
+
+        // Services
+        services.AddScoped<IPasswordHasher, AICare.Infrastructure.Services.PasswordHasher>();
 
         return services;
     }
