@@ -31,11 +31,7 @@ import EmptyState from "@/components/EmptyState";
 import { Badge } from "@/components/ui/badge";
 
 interface WorkflowAssignment {
-  assignmentId: string;
-  workflowId?: string;
-  facilityId?: number;
-  roleId?: number;
-  userId?: number;
+  assignmentId: number;
   isActive: boolean;
 }
 
@@ -216,7 +212,7 @@ export default function WorkflowAssignments() {
             <Button variant="outline" onClick={() => setDialogOpen(false)}>
               Cancel
             </Button>
-            <Button onClick={handleSubmit}>
+            <Button onClick={handleSubmit} disabled={!formData.name.trim()}>
               {editingWorkflowAssignment ? "Update" : "Create"}
             </Button>
           </DialogFooter>

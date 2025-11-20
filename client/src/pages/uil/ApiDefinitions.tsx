@@ -31,7 +31,7 @@ import EmptyState from "@/components/EmptyState";
 import { Badge } from "@/components/ui/badge";
 
 interface ApiDefinition {
-  apiId: string;
+  apiId: number;
   name: string;
   category: string;
   method: string;

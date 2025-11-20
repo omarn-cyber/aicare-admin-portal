@@ -31,7 +31,7 @@ import EmptyState from "@/components/EmptyState";
 import { Badge } from "@/components/ui/badge";
 
 interface IntegrationProfile {
-  profileId: string;
+  profileId: number;
   actionType: string;
   dataType: string;
   isActive: boolean;

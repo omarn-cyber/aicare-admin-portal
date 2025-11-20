@@ -31,7 +31,7 @@ import EmptyState from "@/components/EmptyState";
 import { Badge } from "@/components/ui/badge";
 
 interface Workflow {
-  workflowId: string;
+  workflowId: number;
   code: string;
   name: string;
   description: string;

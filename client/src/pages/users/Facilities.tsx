@@ -27,6 +27,7 @@ import { toast } from "sonner";
 import ConfirmDialog from "@/components/ConfirmDialog";
 import LoadingSkeleton from "@/components/LoadingSkeleton";
 import EmptyState from "@/components/EmptyState";
+import SearchFilter from "@/components/SearchFilter";
 import { Badge } from "@/components/ui/badge";
 import { Switch } from "@/components/ui/switch";
 
@@ -68,6 +69,7 @@ export default function Facilities() {
     }
   };
 
+  
   const handleCreate = () => {
     setEditingFacility(null);
     setFormData({ name: "", address: "", contactInfo: "", isActive: true });

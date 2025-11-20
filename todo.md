@@ -82,3 +82,12 @@
 - [ ] Test protected routes
 - [ ] Verify JWT refresh token logic
 - [ ] Final checkpoint
+
+
+## Phase 12: Search and Filtering
+- [x] Create reusable SearchFilter component
+- [x] Add search to Users table (by name, email, username)
+- [x] Add debounced search for performance
+- [ ] Add search to remaining tables (Facilities, Roles, API Definitions, etc.)
+- [ ] Add filtering dropdowns (status, type, date range)
+- [ ] Save checkpoint with search and filtering complete

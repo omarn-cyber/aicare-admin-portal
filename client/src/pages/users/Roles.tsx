@@ -27,6 +27,7 @@ import { toast } from "sonner";
 import ConfirmDialog from "@/components/ConfirmDialog";
 import LoadingSkeleton from "@/components/LoadingSkeleton";
 import EmptyState from "@/components/EmptyState";
+import SearchFilter from "@/components/SearchFilter";
 
 interface Role {
   roleId: number;
@@ -62,6 +63,7 @@ export default function Roles() {
     }
   };
 
+  
   const handleCreate = () => {
     setEditingRole(null);
     setFormData({ roleName: "", description: "" });
