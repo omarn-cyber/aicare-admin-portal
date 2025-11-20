@@ -31,6 +31,15 @@ import EmptyState from "@/components/EmptyState";
 import { Badge } from "@/components/ui/badge";
 import { usePagination } from "@/hooks/usePagination";
 import TablePagination from "@/components/TablePagination";
+import { useSearch } from "@/hooks/useSearch";
+import SearchBar from "@/components/SearchBar";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 
 interface Facility {
   facilityId: number;
@@ -42,7 +51,21 @@ interface Facility {
 
 export default function Facilities() {
   const [data, setData] = useState<Facility[]>([]);
-  const pagination = usePagination({ data, initialPageSize: 10 });
+  
+  // Search and filter
+  const search = useSearch({
+    data,
+    searchFields: ['name', 'location', 'contactEmail'],
+    filterFn: (item, filters) => {
+      if (filters.status && filters.status !== 'all') {
+        return filters.status === 'active' ? item.isActive : !item.isActive;
+      }
+      return true;
+    },
+  });
+  
+  // Pagination on filtered data
+  const pagination = usePagination({ data: search.filteredData, initialPageSize: 10 });
   const [loading, setLoading] = useState(true);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
@@ -142,6 +165,31 @@ export default function Facilities() {
             <Plus className="h-4 w-4 mr-2" />
             Add Facility
           </Button>
+        </div>
+
+        <div className="flex items-center gap-4">
+          <SearchBar
+            placeholder="Search facilities by name, location, or email..."
+            onSearch={search.setSearchQuery}
+          />
+          <Select
+            value={search.filters.status || 'all'}
+            onValueChange={(value) => search.setFilter('status', value)}
+          >
+            <SelectTrigger className="w-[180px]">
+              <SelectValue placeholder="Filter by status" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">All Status</SelectItem>
+              <SelectItem value="active">Active</SelectItem>
+              <SelectItem value="inactive">Inactive</SelectItem>
+            </SelectContent>
+          </Select>
+          {search.resultCount !== data.length && (
+            <span className="text-sm text-muted-foreground">
+              {search.resultCount} of {data.length} facilities
+            </span>
+          )}
         </div>
 
         <Card>

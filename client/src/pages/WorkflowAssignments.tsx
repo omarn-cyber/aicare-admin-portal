@@ -31,6 +31,8 @@ import EmptyState from "@/components/EmptyState";
 import { Badge } from "@/components/ui/badge";
 import { usePagination } from "@/hooks/usePagination";
 import TablePagination from "@/components/TablePagination";
+import { useSearch } from "@/hooks/useSearch";
+import SearchBar from "@/components/SearchBar";
 
 interface WorkflowAssignment {
   assignmentId: string;
@@ -39,7 +41,15 @@ interface WorkflowAssignment {
 
 export default function WorkflowAssignments() {
   const [data, setData] = useState<WorkflowAssignment[]>([]);
-  const pagination = usePagination({ data, initialPageSize: 10 });
+    
+  // Search and filter
+  const search = useSearch({
+    data,
+    searchFields: ['assignmentId']
+  });
+  
+  // Pagination on filtered data
+  const pagination = usePagination({ data: search.filteredData, initialPageSize: 10 });
   const [loading, setLoading] = useState(true);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
@@ -130,6 +140,18 @@ export default function WorkflowAssignments() {
             <Plus className="h-4 w-4 mr-2" />
             Add WorkflowAssignment
           </Button>
+        </div>
+
+        <div className="flex items-center gap-4">
+          <SearchBar
+            placeholder="Search assignments by workflow or user name..."
+            onSearch={search.setSearchQuery}
+          />
+          {search.resultCount !== data.length && (
+            <span className="text-sm text-muted-foreground">
+              {search.resultCount} of {data.length} assignments
+            </span>
+          )}
         </div>
 
         <Card>

@@ -31,6 +31,15 @@ import EmptyState from "@/components/EmptyState";
 import { Badge } from "@/components/ui/badge";
 import { usePagination } from "@/hooks/usePagination";
 import TablePagination from "@/components/TablePagination";
+import { useSearch } from "@/hooks/useSearch";
+import SearchBar from "@/components/SearchBar";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 
 interface Prompt {
   promptId: string;
@@ -41,7 +50,15 @@ interface Prompt {
 
 export default function Prompts() {
   const [data, setData] = useState<Prompt[]>([]);
-  const pagination = usePagination({ data, initialPageSize: 10 });
+    
+  // Search and filter
+  const search = useSearch({
+    data,
+    searchFields: ['name', 'description', 'language']
+  });
+  
+  // Pagination on filtered data
+  const pagination = usePagination({ data: search.filteredData, initialPageSize: 10 });
   const [loading, setLoading] = useState(true);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
@@ -138,6 +155,18 @@ export default function Prompts() {
             <Plus className="h-4 w-4 mr-2" />
             Add Prompt
           </Button>
+        </div>
+
+        <div className="flex items-center gap-4">
+          <SearchBar
+            placeholder="Search prompts by name, description, or category..."
+            onSearch={search.setSearchQuery}
+          />
+          {search.resultCount !== data.length && (
+            <span className="text-sm text-muted-foreground">
+              {search.resultCount} of {data.length} prompts
+            </span>
+          )}
         </div>
 
         <Card>

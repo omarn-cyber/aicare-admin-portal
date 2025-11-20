@@ -31,6 +31,15 @@ import EmptyState from "@/components/EmptyState";
 import { Badge } from "@/components/ui/badge";
 import { usePagination } from "@/hooks/usePagination";
 import TablePagination from "@/components/TablePagination";
+import { useSearch } from "@/hooks/useSearch";
+import SearchBar from "@/components/SearchBar";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 
 interface Workflow {
   workflowId: string;
@@ -41,7 +50,15 @@ interface Workflow {
 
 export default function Workflows() {
   const [data, setData] = useState<Workflow[]>([]);
-  const pagination = usePagination({ data, initialPageSize: 10 });
+    
+  // Search
+  const search = useSearch({
+    data,
+    searchFields: ['name', 'description'],
+  });
+  
+  // Pagination on filtered data
+  const pagination = usePagination({ data: search.filteredData, initialPageSize: 10 });
   const [loading, setLoading] = useState(true);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
@@ -138,6 +155,18 @@ export default function Workflows() {
             <Plus className="h-4 w-4 mr-2" />
             Add Workflow
           </Button>
+        </div>
+
+        <div className="flex items-center gap-4">
+          <SearchBar
+            placeholder="Search workflows by name or description..."
+            onSearch={search.setSearchQuery}
+          />
+          {search.resultCount !== data.length && (
+            <span className="text-sm text-muted-foreground">
+              {search.resultCount} of {data.length} workflows
+            </span>
+          )}
         </div>
 
         <Card>

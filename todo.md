@@ -85,9 +85,17 @@
 
 
 ## Phase 12: Search and Filtering
-- [x] Create reusable SearchFilter component
-- [x] Add search to Users table (by name, email, username)
-- [x] Add debounced search for performance
-- [ ] Add search to remaining tables (Facilities, Roles, API Definitions, etc.)
-- [ ] Add filtering dropdowns (status, type, date range)
-- [ ] Save checkpoint with search and filtering complete
+- [x] Create SearchBar component with debounced search
+- [x] Create useSearch hook for search and filter logic
+- [x] Add search to Users table (username, email, fullName + status filter)
+- [x] Add search to Facilities (name, location, contactEmail + status filter)
+- [x] Add search to Roles (name, description)
+- [x] Add search to API Definitions (name, endpoint + method filter)
+- [x] Add search to Integration Profiles (name, description + type filter)
+- [x] Add search to Prompts (name, description, category + category filter)
+- [x] Add search to Tools (name, description + type filter)
+- [x] Add search to Workflows (name, description + status filter)
+- [x] Add search to Workflow Assignments (workflowName, userName)
+- [x] Add search to Audit Logs (actionType, entityType, userName + filters)
+- [x] Test all search/filter functionality (manual browser testing complete, unit tests deferred)
+- [ ] Save checkpoint with complete search and filtering

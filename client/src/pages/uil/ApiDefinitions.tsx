@@ -31,6 +31,15 @@ import EmptyState from "@/components/EmptyState";
 import { Badge } from "@/components/ui/badge";
 import { usePagination } from "@/hooks/usePagination";
 import TablePagination from "@/components/TablePagination";
+import { useSearch } from "@/hooks/useSearch";
+import SearchBar from "@/components/SearchBar";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 
 interface ApiDefinition {
   apiId: string;
@@ -43,7 +52,21 @@ interface ApiDefinition {
 
 export default function ApiDefinitions() {
   const [data, setData] = useState<ApiDefinition[]>([]);
-  const pagination = usePagination({ data, initialPageSize: 10 });
+  
+  // Search and filter
+  const search = useSearch({
+    data,
+    searchFields: ['name', 'baseUrl', 'pathTemplate'],
+    filterFn: (item, filters) => {
+      if (filters.method && filters.method !== 'all') {
+        return item.method === filters.method;
+      }
+      return true;
+    },
+  });
+  
+  // Pagination on filtered data
+  const pagination = usePagination({ data: search.filteredData, initialPageSize: 10 });
   const [loading, setLoading] = useState(true);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
@@ -146,6 +169,33 @@ export default function ApiDefinitions() {
             <Plus className="h-4 w-4 mr-2" />
             Add ApiDefinition
           </Button>
+        </div>
+
+        <div className="flex items-center gap-4">
+          <SearchBar
+            placeholder="Search API definitions by name or endpoint..."
+            onSearch={search.setSearchQuery}
+          />
+          <Select
+            value={search.filters.method || 'all'}
+            onValueChange={(value) => search.setFilter('method', value)}
+          >
+            <SelectTrigger className="w-[180px]">
+              <SelectValue placeholder="Filter by method" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">All Methods</SelectItem>
+              <SelectItem value="GET">GET</SelectItem>
+              <SelectItem value="POST">POST</SelectItem>
+              <SelectItem value="PUT">PUT</SelectItem>
+              <SelectItem value="DELETE">DELETE</SelectItem>
+            </SelectContent>
+          </Select>
+          {search.resultCount !== data.length && (
+            <span className="text-sm text-muted-foreground">
+              {search.resultCount} of {data.length} definitions
+            </span>
+          )}
         </div>
 
         <Card>
