@@ -717,12 +717,12 @@
 - [ ] Update TestConnectionAsync to use custom parameters (headers, query, body)
 
 ### Frontend - Dynamic Parameter Builder UI
-- [ ] Create CustomParameterInput component (add/remove parameter rows)
-- [ ] Add parameter fields: Name, Value, Location dropdown (header/query/body), Required checkbox
-- [ ] Add "Add Parameter" button to dynamically add new rows
-- [ ] Add "Remove" button for each parameter row
-- [ ] Integrate CustomParameterInput into Add External API dialog
-- [ ] Update form submission to include custom parameters array
+- [x] Create CustomParameterInput component (add/remove parameter rows)
+- [x] Add parameter fields: Name, Value, Location dropdown (header/query/body), Required checkbox
+- [x] Add "Add Parameter" button to dynamically add new rows
+- [x] Add "Remove" button for each parameter row
+- [x] Integrate CustomParameterInput into Add External API dialog
+- [x] Update form submission to include custom parameters array
 - [ ] Add validation for parameter names (no duplicates)
 
 ### Test Connection with Custom Parameters

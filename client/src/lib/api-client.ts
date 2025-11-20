@@ -65,6 +65,13 @@ export interface CreateUILConnectorDto {
   rateLimitPerHour?: number;
   timeoutSeconds?: number;
   endpoints?: any[];
+  customParameters?: {
+    name: string;
+    value: string;
+    location: string;
+    required: boolean;
+    description?: string;
+  }[];
   documentation?: string;
   completenessPercentage?: number;
 }

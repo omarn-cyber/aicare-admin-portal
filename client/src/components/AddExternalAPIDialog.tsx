@@ -22,6 +22,7 @@ import {
 } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
 import { Plus, Trash2, Upload } from "lucide-react";
+import CustomParameterInput, { CustomParameter } from "@/components/CustomParameterInput";
 
 interface Endpoint {
   path: string;
@@ -40,6 +41,7 @@ interface FormData {
   rateLimitPerHour: number;
   timeoutSeconds: number;
   endpoints: Endpoint[];
+  customParameters: CustomParameter[];
   documentation: string;
 }
 
@@ -54,6 +56,7 @@ const initialFormData: FormData = {
   rateLimitPerHour: 1000,
   timeoutSeconds: 30,
   endpoints: [{ path: "", method: "GET", description: "" }],
+  customParameters: [],
   documentation: "",
 };
 
@@ -140,6 +143,7 @@ export default function AddExternalAPIDialog({
         rateLimitPerHour: formData.rateLimitPerHour,
         timeoutSeconds: formData.timeoutSeconds,
         endpoints: formData.endpoints,
+        customParameters: formData.customParameters,
         documentation: formData.documentation,
         completenessPercentage: completeness,
       });
@@ -424,6 +428,16 @@ export default function AddExternalAPIDialog({
                 </div>
               </div>
             ))}
+          </div>
+
+          {/* Custom Parameters */}
+          <div className="space-y-4">
+            <CustomParameterInput
+              parameters={formData.customParameters}
+              onChange={(params) =>
+                setFormData({ ...formData, customParameters: params })
+              }
+            />
           </div>
 
           {/* Documentation */}
