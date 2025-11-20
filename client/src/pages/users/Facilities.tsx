@@ -37,7 +37,8 @@ import { useBulkSelect } from "@/hooks/useBulkSelect";
 import BulkActionBar from "@/components/BulkActionBar";
 import { Checkbox } from "@/components/ui/checkbox";
 import { useCSVExport } from "@/hooks/useCSVExport";
-import { Download } from "lucide-react";
+import { Download, Upload } from "lucide-react";
+import BatchImport from "@/components/BatchImport";
 import { useSorting } from "@/hooks/useSorting";
 import SortableTableHead from "@/components/SortableTableHead";
 import {
@@ -103,6 +104,7 @@ export default function Facilities() {
   const [bulkDeleteDialogOpen, setBulkDeleteDialogOpen] = useState(false);
   const [bulkActivateDialogOpen, setBulkActivateDialogOpen] = useState(false);
   const [bulkDeactivateDialogOpen, setBulkDeactivateDialogOpen] = useState(false);
+  const [batchImportOpen, setBatchImportOpen] = useState(false);
   const [formData, setFormData] = useState({
     name: "",
     location: "",
@@ -215,8 +217,31 @@ export default function Facilities() {
     }
   };
 
-  const handleBulkDeactivate = async () => {
-    try {
+  const handleBatchImport = async (importedData: any[]) => {
+    const results = { success: 0, failed: 0, errors: [] as any[] };
+    
+    for (let i = 0; i < importedData.length; i++) {
+      try {
+        await api.facilities.create(importedData[i]);
+        results.success++;
+      } catch (error: any) {
+        results.failed++;
+        results.errors.push({
+          row: i + 2,
+          field: "general",
+          message: error.message || "Failed to create facility"
+        });
+      }
+    }
+    
+    if (results.success > 0) {
+      await loadData();
+    }
+    
+    return results;
+  };
+  
+  const confirmBulkDeactivate = async () => {    try {
       await Promise.all(
         bulkSelect.selectedItems.map((item) =>
           api.facilities.update(item.facilityId, { ...item, isActive: false })
@@ -247,7 +272,11 @@ export default function Facilities() {
               <Download className="h-4 w-4 mr-2" />
               Export CSV
             </Button>
-            <Button onClick={handleCreate}>
+            <Button variant="outline" onClick={() => setBatchImportOpen(true)}>
+              <Upload className="h-4 w-4 mr-2" />
+              Batch Import
+            </Button>
+            <Button onClick={() => setDialogOpen(true)}>
               <Plus className="h-4 w-4 mr-2" />
               Add Facility
             </Button>
@@ -491,7 +520,7 @@ export default function Facilities() {
         onOpenChange={setBulkDeactivateDialogOpen}
         title="Deactivate Multiple Facilities"
         description={`Are you sure you want to deactivate ${bulkSelect.selectedCount} facilities?`}
-        onConfirm={handleBulkDeactivate}
+        onConfirm={confirmBulkDeactivate}
         confirmText="Deactivate All"
       />
 
@@ -502,6 +531,27 @@ export default function Facilities() {
         onBulkActivate={() => setBulkActivateDialogOpen(true)}
         onBulkDeactivate={() => setBulkDeactivateDialogOpen(true)}
       />
+      
+      <Dialog open={batchImportOpen} onOpenChange={setBatchImportOpen}>
+        <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle>Batch Import Facilities</DialogTitle>
+            <DialogDescription>
+              Upload a CSV or Excel file to import multiple facilities at once
+            </DialogDescription>
+          </DialogHeader>
+          <BatchImport
+            entityType="Facility"
+            requiredFields={["name", "location", "contactEmail"]}
+            optionalFields={["isActive"]}
+            onImport={handleBatchImport}
+            sampleData={[
+              { name: "City Hospital", location: "123 Main St", contactEmail: "info@cityhospital.com", isActive: true },
+              { name: "County Clinic", location: "456 Oak Ave", contactEmail: "contact@countyclinic.com", isActive: true },
+            ]}
+          />
+        </DialogContent>
+      </Dialog>
     </DashboardLayout>
   );
 }

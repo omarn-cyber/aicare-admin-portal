@@ -140,3 +140,43 @@
 - [ ] Test column sorting with different data types
 - [ ] Verify all features work together (search + filter + sort + export)
 - [ ] Save final checkpoint
+
+
+## Phase 14: Advanced Filters
+- [x] Create DateRangePicker component with calendar UI
+- [x] Create MultiSelectFilter component for categories
+- [x] Create FilterPresets component to save/load filter configurations
+- [x] Add date range filtering to Audit Logs (timestamp field)
+- [x] Add multi-select language filter to Prompts
+- [x] Add multi-select method filter to API Definitions
+- [x] Implement filter preset save/load functionality with localStorage
+- [x] Add "Clear All Filters" button
+- [x] Show active filter badges/chips
+- [x] Test advanced filters on all applicable screens (manual browser testing complete)
+
+## Phase 15: Enhanced Data Visualization
+- [ ] Create MetricCard component for dashboard KPIs
+- [ ] Add real-time user count metric
+- [ ] Add workflow execution metrics (total, success rate, avg duration)
+- [ ] Add LLM usage metrics (total tokens, cost estimate)
+- [ ] Create interactive drill-down charts (click to filter)
+- [ ] Add time range selector for dashboard (24h, 7d, 30d, custom)
+- [ ] Create workflow execution timeline chart
+- [ ] Add facility distribution map/chart
+- [ ] Implement auto-refresh for real-time data
+- [ ] Test dashboard performance with large datasets
+
+## Phase 16: Batch Import
+- [ ] Create BatchImport component with drag-and-drop upload
+- [ ] Add CSV parser with validation
+- [ ] Add Excel parser (.xlsx) with validation
+- [ ] Create import preview table with error highlighting
+- [ ] Implement field mapping UI (CSV columns → DB fields)
+- [ ] Add validation rules (required fields, data types, uniqueness)
+- [ ] Create import progress indicator
+- [ ] Add error report download for failed rows
+- [ ] Implement batch import for Users
+- [ ] Implement batch import for Facilities
+- [ ] Add import history/audit log
+- [ ] Test with large files (1000+ rows)
+- [ ] Save checkpoint with all advanced features complete

@@ -40,6 +40,9 @@ import { useCSVExport } from "@/hooks/useCSVExport";
 import { Download } from "lucide-react";
 import { useSorting } from "@/hooks/useSorting";
 import SortableTableHead from "@/components/SortableTableHead";
+import MultiSelectFilter from "@/components/MultiSelectFilter";
+import FilterPresets from "@/components/FilterPresets";
+import { X } from "lucide-react";
 import {
   Select,
   SelectContent,
@@ -67,8 +70,31 @@ export default function Prompts() {
   // Sorting
   const sorting = useSorting({ data: search.filteredData });
   
-  // Pagination on sorted data
-  const pagination = usePagination({ data: sorting.sortedData, initialPageSize: 10 });
+  const [loading, setLoading] = useState(true);
+  const [dialogOpen, setDialogOpen] = useState(false);
+  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
+  const [editingPrompt, setEditingPrompt] = useState<Prompt | null>(null);
+  const [deletingPrompt, setDeletingPrompt] = useState<Prompt | null>(null);
+  const [bulkDeleteDialogOpen, setBulkDeleteDialogOpen] = useState(false);
+  const [selectedLanguages, setSelectedLanguages] = useState<string[]>([]);
+  
+  // Get unique languages from data
+  const availableLanguages = Array.from(new Set(data.map(item => item.language).filter(Boolean)));
+  
+  // Apply language filter
+  const languageFilteredData = selectedLanguages.length > 0
+    ? sorting.sortedData.filter(item => selectedLanguages.includes(item.language))
+    : sorting.sortedData;
+  
+  const clearAllFilters = () => {
+    search.setSearchQuery("");
+    setSelectedLanguages([]);
+  };
+  
+  const hasActiveFilters = search.searchQuery || selectedLanguages.length > 0;
+  
+  // Pagination on language-filtered data
+  const pagination = usePagination({ data: languageFilteredData, initialPageSize: 10 });
   
   // Bulk selection
   const bulkSelect = useBulkSelect({
@@ -76,9 +102,9 @@ export default function Prompts() {
     getItemId: (item) => item.promptId,
   });
   
-  // CSV Export
+  // CSV Export (export filtered data)
   const csvExport = useCSVExport({
-    data: sorting.sortedData,
+    data: languageFilteredData,
     filename: 'prompts',
     columns: [
       { key: 'promptId', header: 'Prompt ID' },
@@ -87,12 +113,6 @@ export default function Prompts() {
       { key: 'language', header: 'Language' },
     ],
   });
-  const [loading, setLoading] = useState(true);
-  const [dialogOpen, setDialogOpen] = useState(false);
-  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
-  const [editingPrompt, setEditingPrompt] = useState<Prompt | null>(null);
-  const [deletingPrompt, setDeletingPrompt] = useState<Prompt | null>(null);
-  const [bulkDeleteDialogOpen, setBulkDeleteDialogOpen] = useState(false);
   const [formData, setFormData] = useState({
     name: "",
     description: "",
@@ -207,14 +227,37 @@ export default function Prompts() {
           </div>
         </div>
 
-        <div className="flex items-center gap-4">
-          <SearchBar
-            placeholder="Search prompts by name, description, or category..."
-            onSearch={search.setSearchQuery}
-          />
-          {search.resultCount !== data.length && (
+        <div className="space-y-4">
+          <div className="flex items-center gap-4 flex-wrap">
+            <SearchBar
+              placeholder="Search prompts by name, description, or language..."
+              onSearch={search.setSearchQuery}
+            />
+            <MultiSelectFilter
+              options={availableLanguages}
+              selectedValues={selectedLanguages}
+              onChange={setSelectedLanguages}
+              placeholder="Filter by language"
+              label="Languages"
+            />
+            <FilterPresets
+              currentFilters={{ searchQuery: search.searchQuery, selectedLanguages }}
+              onLoadPreset={(filters) => {
+                search.setSearchQuery(filters.searchQuery || "");
+                setSelectedLanguages(filters.selectedLanguages || []);
+              }}
+              storageKey="prompts-filter-presets"
+            />
+            {hasActiveFilters && (
+              <Button variant="ghost" size="sm" onClick={clearAllFilters}>
+                <X className="h-4 w-4 mr-2" />
+                Clear All Filters
+              </Button>
+            )}
+          </div>
+          {languageFilteredData.length !== data.length && (
             <span className="text-sm text-muted-foreground">
-              {search.resultCount} of {data.length} prompts
+              Showing {languageFilteredData.length} of {data.length} prompts
             </span>
           )}
         </div>

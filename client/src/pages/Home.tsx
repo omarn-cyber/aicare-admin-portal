@@ -4,6 +4,9 @@ import { Activity, Database, FileText, Users, TrendingUp, AlertCircle, CheckCirc
 import LineChart from "@/components/charts/LineChart";
 import BarChart from "@/components/charts/BarChart";
 import PieChart from "@/components/charts/PieChart";
+import MetricCard from "@/components/MetricCard";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Button } from "@/components/ui/button";
 import { useEffect, useState } from "react";
 import { api } from "@/lib/api";
 import { Badge } from "@/components/ui/badge";
@@ -17,10 +20,20 @@ export default function Dashboard() {
   const [workflowTrend, setWorkflowTrend] = useState<any[]>([]);
   const [llmUsageTrend, setLlmUsageTrend] = useState<any[]>([]);
   const [providerDistribution, setProviderDistribution] = useState<any[]>([]);
+  const [timeRange, setTimeRange] = useState<string>('7d');
+  const [autoRefresh, setAutoRefresh] = useState(false);
 
   useEffect(() => {
     loadDashboardData();
-  }, []);
+  }, [timeRange]);
+  
+  useEffect(() => {
+    if (!autoRefresh) return;
+    const interval = setInterval(() => {
+      loadDashboardData();
+    }, 30000); // Refresh every 30 seconds
+    return () => clearInterval(interval);
+  }, [autoRefresh, timeRange]);
 
   const generateMockWorkflowTrend = () => {
     const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
@@ -75,11 +88,34 @@ export default function Dashboard() {
   return (
     <DashboardLayout>
       <div className="space-y-6">
-        <div>
-          <h1 className="text-3xl font-bold text-foreground">Platform Overview</h1>
-          <p className="text-muted-foreground mt-1">
+        <div className="flex items-center justify-between">
+          <div>
+            <h1 className="text-3xl font-bold text-foreground">Platform Overview</h1>
+            <p className="text-muted-foreground mt-1">
             Monitor and manage your AI-Care Platform Core
           </p>
+          </div>
+          <div className="flex items-center gap-4">
+            <Select value={timeRange} onValueChange={setTimeRange}>
+              <SelectTrigger className="w-[180px]">
+                <SelectValue placeholder="Select time range" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="24h">Last 24 hours</SelectItem>
+                <SelectItem value="7d">Last 7 days</SelectItem>
+                <SelectItem value="30d">Last 30 days</SelectItem>
+                <SelectItem value="90d">Last 90 days</SelectItem>
+              </SelectContent>
+            </Select>
+            <Button
+              variant={autoRefresh ? "default" : "outline"}
+              size="sm"
+              onClick={() => setAutoRefresh(!autoRefresh)}
+            >
+              <Activity className="h-4 w-4 mr-2" />
+              {autoRefresh ? "Auto-refresh ON" : "Auto-refresh OFF"}
+            </Button>
+          </div>
         </div>
 
         {loading ? (
@@ -95,48 +131,34 @@ export default function Dashboard() {
           </div>
         ) : (
           <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-            <Card>
-              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                <CardTitle className="text-sm font-medium">Total Facilities</CardTitle>
-                <Database className="h-4 w-4 text-muted-foreground" />
-              </CardHeader>
-              <CardContent>
-                <div className="text-2xl font-bold">{overview?.facilities || 0}</div>
-              </CardContent>
-            </Card>
-
-            <Card>
-              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                <CardTitle className="text-sm font-medium">Total Users</CardTitle>
-                <Users className="h-4 w-4 text-muted-foreground" />
-              </CardHeader>
-              <CardContent>
-                <div className="text-2xl font-bold">{overview?.users || 0}</div>
-              </CardContent>
-            </Card>
-
-            <Card>
-              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                <CardTitle className="text-sm font-medium">Active Workflows</CardTitle>
-                <Activity className="h-4 w-4 text-muted-foreground" />
-              </CardHeader>
-              <CardContent>
-                <div className="text-2xl font-bold">{overview?.activeWorkflows || 0}</div>
-                <p className="text-xs text-muted-foreground mt-1">
-                  {overview?.workflows || 0} total
-                </p>
-              </CardContent>
-            </Card>
-
-            <Card>
-              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                <CardTitle className="text-sm font-medium">Prompts</CardTitle>
-                <FileText className="h-4 w-4 text-muted-foreground" />
-              </CardHeader>
-              <CardContent>
-                <div className="text-2xl font-bold">{overview?.prompts || 0}</div>
-              </CardContent>
-            </Card>
+            <MetricCard
+              title="Total Facilities"
+              value={overview?.facilities || 0}
+              description="Active healthcare facilities"
+              icon={Database}
+              trend={{ value: 12, isPositive: true }}
+            />
+            <MetricCard
+              title="Active Users"
+              value={overview?.users || 0}
+              description="Registered platform users"
+              icon={Users}
+              trend={{ value: 8, isPositive: true }}
+            />
+            <MetricCard
+              title="Workflows"
+              value={overview?.workflows || 0}
+              description="Total workflow definitions"
+              icon={Activity}
+              trend={{ value: 5, isPositive: true }}
+            />
+            <MetricCard
+              title="API Calls"
+              value={overview?.apiCalls ? overview.apiCalls.toLocaleString() : 0}
+              description={`In the last ${timeRange === '24h' ? '24 hours' : timeRange === '7d' ? '7 days' : timeRange === '30d' ? '30 days' : '90 days'}`}
+              icon={TrendingUp}
+              trend={{ value: 23, isPositive: true }}
+            />
           </div>
         )}
 

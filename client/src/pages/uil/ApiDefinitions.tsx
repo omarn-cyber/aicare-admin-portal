@@ -40,6 +40,9 @@ import { useCSVExport } from "@/hooks/useCSVExport";
 import { Download } from "lucide-react";
 import { useSorting } from "@/hooks/useSorting";
 import SortableTableHead from "@/components/SortableTableHead";
+import MultiSelectFilter from "@/components/MultiSelectFilter";
+import FilterPresets from "@/components/FilterPresets";
+import { X } from "lucide-react";
 import {
   Select,
   SelectContent,
@@ -60,23 +63,40 @@ interface ApiDefinition {
 export default function ApiDefinitions() {
   const [data, setData] = useState<ApiDefinition[]>([]);
   
-  // Search and filter
+  // Search
   const search = useSearch({
     data,
     searchFields: ['name', 'baseUrl', 'pathTemplate'],
-    filterFn: (item, filters) => {
-      if (filters.method && filters.method !== 'all') {
-        return item.method === filters.method;
-      }
-      return true;
-    },
   });
   
   // Sorting
   const sorting = useSorting({ data: search.filteredData });
   
-  // Pagination on sorted data
-  const pagination = usePagination({ data: sorting.sortedData, initialPageSize: 10 });
+  const [loading, setLoading] = useState(true);
+  const [dialogOpen, setDialogOpen] = useState(false);
+  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
+  const [editingApiDefinition, setEditingApiDefinition] = useState<ApiDefinition | null>(null);
+  const [deletingApiDefinition, setDeletingApiDefinition] = useState<ApiDefinition | null>(null);
+  const [bulkDeleteDialogOpen, setBulkDeleteDialogOpen] = useState(false);
+  const [selectedMethods, setSelectedMethods] = useState<string[]>([]);
+  
+  // Available HTTP methods
+  const availableMethods = ['GET', 'POST', 'PUT', 'DELETE', 'PATCH'];
+  
+  // Apply method filter
+  const methodFilteredData = selectedMethods.length > 0
+    ? sorting.sortedData.filter(item => selectedMethods.includes(item.method))
+    : sorting.sortedData;
+  
+  const clearAllFilters = () => {
+    search.setSearchQuery("");
+    setSelectedMethods([]);
+  };
+  
+  const hasActiveFilters = search.searchQuery || selectedMethods.length > 0;
+  
+  // Pagination on method-filtered data
+  const pagination = usePagination({ data: methodFilteredData, initialPageSize: 10 });
   
   // Bulk selection
   const bulkSelect = useBulkSelect({
@@ -84,9 +104,9 @@ export default function ApiDefinitions() {
     getItemId: (item) => item.apiId,
   });
   
-  // CSV Export
+  // CSV Export (export filtered data)
   const csvExport = useCSVExport({
-    data: sorting.sortedData,
+    data: methodFilteredData,
     filename: 'api_definitions',
     columns: [
       { key: 'apiId', header: 'API ID' },
@@ -97,12 +117,6 @@ export default function ApiDefinitions() {
       { key: 'pathTemplate', header: 'Path Template' },
     ],
   });
-  const [loading, setLoading] = useState(true);
-  const [dialogOpen, setDialogOpen] = useState(false);
-  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
-  const [editingApiDefinition, setEditingApiDefinition] = useState<ApiDefinition | null>(null);
-  const [deletingApiDefinition, setDeletingApiDefinition] = useState<ApiDefinition | null>(null);
-  const [bulkDeleteDialogOpen, setBulkDeleteDialogOpen] = useState(false);
   const [formData, setFormData] = useState({
     name: "",
     category: "",
@@ -223,29 +237,37 @@ export default function ApiDefinitions() {
           </div>
         </div>
 
-        <div className="flex items-center gap-4">
-          <SearchBar
-            placeholder="Search API definitions by name or endpoint..."
-            onSearch={search.setSearchQuery}
-          />
-          <Select
-            value={search.filters.method || 'all'}
-            onValueChange={(value) => search.setFilter('method', value)}
-          >
-            <SelectTrigger className="w-[180px]">
-              <SelectValue placeholder="Filter by method" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">All Methods</SelectItem>
-              <SelectItem value="GET">GET</SelectItem>
-              <SelectItem value="POST">POST</SelectItem>
-              <SelectItem value="PUT">PUT</SelectItem>
-              <SelectItem value="DELETE">DELETE</SelectItem>
-            </SelectContent>
-          </Select>
-          {search.resultCount !== data.length && (
+        <div className="space-y-4">
+          <div className="flex items-center gap-4 flex-wrap">
+            <SearchBar
+              placeholder="Search API definitions by name or endpoint..."
+              onSearch={search.setSearchQuery}
+            />
+            <MultiSelectFilter
+              options={availableMethods}
+              selectedValues={selectedMethods}
+              onChange={setSelectedMethods}
+              placeholder="Filter by method"
+              label="HTTP Methods"
+            />
+            <FilterPresets
+              currentFilters={{ searchQuery: search.searchQuery, selectedMethods }}
+              onLoadPreset={(filters) => {
+                search.setSearchQuery(filters.searchQuery || "");
+                setSelectedMethods(filters.selectedMethods || []);
+              }}
+              storageKey="api-definitions-filter-presets"
+            />
+            {hasActiveFilters && (
+              <Button variant="ghost" size="sm" onClick={clearAllFilters}>
+                <X className="h-4 w-4 mr-2" />
+                Clear All Filters
+              </Button>
+            )}
+          </div>
+          {methodFilteredData.length !== data.length && (
             <span className="text-sm text-muted-foreground">
-              {search.resultCount} of {data.length} definitions
+              Showing {methodFilteredData.length} of {data.length} definitions
             </span>
           )}
         </div>

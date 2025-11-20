@@ -37,7 +37,8 @@ import { useBulkSelect } from "@/hooks/useBulkSelect";
 import BulkActionBar from "@/components/BulkActionBar";
 import { Checkbox } from "@/components/ui/checkbox";
 import { useCSVExport } from "@/hooks/useCSVExport";
-import { Download } from "lucide-react";
+import { Download, Upload } from "lucide-react";
+import BatchImport from "@/components/BatchImport";
 import { useSorting } from "@/hooks/useSorting";
 import SortableTableHead from "@/components/SortableTableHead";
 import {
@@ -103,6 +104,7 @@ export default function Users() {
   const [bulkDeleteDialogOpen, setBulkDeleteDialogOpen] = useState(false);
   const [bulkActivateDialogOpen, setBulkActivateDialogOpen] = useState(false);
   const [bulkDeactivateDialogOpen, setBulkDeactivateDialogOpen] = useState(false);
+  const [batchImportOpen, setBatchImportOpen] = useState(false);
   const [formData, setFormData] = useState({
     username: "",
     email: "",
@@ -214,8 +216,31 @@ export default function Users() {
       toast.error("Failed to activate users");
     }
   };
-
-  const handleBulkDeactivate = async () => {
+  const handleBatchImport = async (importedData: any[]) => {
+    const results = { success: 0, failed: 0, errors: [] as any[] };
+    
+    for (let i = 0; i < importedData.length; i++) {
+      try {
+        await api.users.create(importedData[i]);
+        results.success++;
+      } catch (error: any) {
+        results.failed++;
+        results.errors.push({
+          row: i + 2,
+          field: "general",
+          message: error.message || "Failed to create user"
+        });
+      }
+    }
+    
+    if (results.success > 0) {
+      await loadData();
+    }
+    
+    return results;
+  };
+  
+  const confirmBulkDeactivate = async () => {
     try {
       await Promise.all(
         bulkSelect.selectedItems.map((item) =>
@@ -247,7 +272,11 @@ export default function Users() {
               <Download className="h-4 w-4 mr-2" />
               Export CSV
             </Button>
-            <Button onClick={handleCreate}>
+            <Button variant="outline" onClick={() => setBatchImportOpen(true)}>
+              <Upload className="h-4 w-4 mr-2" />
+              Batch Import
+            </Button>
+            <Button onClick={() => setDialogOpen(true)}>
               <Plus className="h-4 w-4 mr-2" />
               Add User
             </Button>
@@ -491,7 +520,7 @@ export default function Users() {
         onOpenChange={setBulkDeactivateDialogOpen}
         title="Deactivate Multiple Users"
         description={`Are you sure you want to deactivate ${bulkSelect.selectedCount} users?`}
-        onConfirm={handleBulkDeactivate}
+        onConfirm={confirmBulkDeactivate}
         confirmText="Deactivate All"
       />
 
@@ -502,6 +531,27 @@ export default function Users() {
         onBulkActivate={() => setBulkActivateDialogOpen(true)}
         onBulkDeactivate={() => setBulkDeactivateDialogOpen(true)}
       />
+      
+      <Dialog open={batchImportOpen} onOpenChange={setBatchImportOpen}>
+        <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle>Batch Import Users</DialogTitle>
+            <DialogDescription>
+              Upload a CSV or Excel file to import multiple users at once
+            </DialogDescription>
+          </DialogHeader>
+          <BatchImport
+            entityType="User"
+            requiredFields={["username", "email", "fullName"]}
+            optionalFields={["isActive"]}
+            onImport={handleBatchImport}
+            sampleData={[
+              { username: "john.doe", email: "john@example.com", fullName: "John Doe", isActive: true },
+              { username: "jane.smith", email: "jane@example.com", fullName: "Jane Smith", isActive: true },
+            ]}
+          />
+        </DialogContent>
+      </Dialog>
     </DashboardLayout>
   );
 }

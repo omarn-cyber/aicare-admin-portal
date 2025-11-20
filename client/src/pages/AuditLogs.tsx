@@ -22,9 +22,11 @@ import TablePagination from "@/components/TablePagination";
 import { useSearch } from "@/hooks/useSearch";
 import SearchBar from "@/components/SearchBar";
 import { useCSVExport } from "@/hooks/useCSVExport";
-import { Download } from "lucide-react";
+import { Download, X } from "lucide-react";
 import { useSorting } from "@/hooks/useSorting";
 import SortableTableHead from "@/components/SortableTableHead";
+import DateRangePicker from "@/components/DateRangePicker";
+import FilterPresets from "@/components/FilterPresets";
 import {
   Select,
   SelectContent,
@@ -58,12 +60,43 @@ export default function AuditLogs() {
   // Sorting
   const sorting = useSorting({ data: search.filteredData });
   
-  // Pagination on sorted data
-  const pagination = usePagination({ data: sorting.sortedData, initialPageSize: 10 });
+  const [loading, setLoading] = useState(true);
   
-  // CSV Export
+  // Date range filtering
+  const [startDate, setStartDate] = useState<Date | null>(null);
+  const [endDate, setEndDate] = useState<Date | null>(null);
+  
+  // Apply date range filter
+  const dateFilteredData = sorting.sortedData.filter((item) => {
+    if (!startDate && !endDate) return true;
+    const itemDate = new Date(item.timestamp);
+    if (startDate && itemDate < startDate) return false;
+    if (endDate) {
+      const endOfDay = new Date(endDate);
+      endOfDay.setHours(23, 59, 59, 999);
+      if (itemDate > endOfDay) return false;
+    }
+    return true;
+  });
+  
+  const clearDateRange = () => {
+    setStartDate(null);
+    setEndDate(null);
+  };
+  
+  const clearAllFilters = () => {
+    search.setSearchQuery("");
+    clearDateRange();
+  };
+  
+  const hasActiveFilters = search.searchQuery || startDate || endDate;
+  
+  // Pagination on date-filtered data
+  const paginationData = usePagination({ data: dateFilteredData, initialPageSize: 10 });
+  
+  // CSV Export (export filtered data)
   const csvExport = useCSVExport({
-    data: sorting.sortedData,
+    data: dateFilteredData,
     filename: 'audit_logs',
     columns: [
       { key: 'auditId', header: 'Audit ID' },
@@ -75,7 +108,6 @@ export default function AuditLogs() {
       { key: 'status', header: 'Status' },
     ],
   });
-  const [loading, setLoading] = useState(true);
 
 
   useEffect(() => {
@@ -111,14 +143,39 @@ export default function AuditLogs() {
           </Button>
         </div>
 
-        <div className="flex items-center gap-4">
-          <SearchBar
-            placeholder="Search logs by action, entity, or user..."
-            onSearch={search.setSearchQuery}
-          />
-          {search.resultCount !== data.length && (
+        <div className="space-y-4">
+          <div className="flex items-center gap-4 flex-wrap">
+            <SearchBar
+              placeholder="Search logs by action, entity, or user..."
+              onSearch={search.setSearchQuery}
+            />
+            <DateRangePicker
+              startDate={startDate}
+              endDate={endDate}
+              onStartDateChange={setStartDate}
+              onEndDateChange={setEndDate}
+              onClear={clearDateRange}
+              placeholder="Filter by date range"
+            />
+            <FilterPresets
+              currentFilters={{ searchQuery: search.searchQuery, startDate, endDate }}
+              onLoadPreset={(filters) => {
+                search.setSearchQuery(filters.searchQuery || "");
+                setStartDate(filters.startDate ? new Date(filters.startDate) : null);
+                setEndDate(filters.endDate ? new Date(filters.endDate) : null);
+              }}
+              storageKey="auditlogs-filter-presets"
+            />
+            {hasActiveFilters && (
+              <Button variant="ghost" size="sm" onClick={clearAllFilters}>
+                <X className="h-4 w-4 mr-2" />
+                Clear All Filters
+              </Button>
+            )}
+          </div>
+          {dateFilteredData.length !== data.length && (
             <span className="text-sm text-muted-foreground">
-              {search.resultCount} of {data.length} logs
+              Showing {dateFilteredData.length} of {data.length} logs
             </span>
           )}
         </div>
@@ -145,7 +202,7 @@ export default function AuditLogs() {
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {pagination.paginatedData.map((item) => (
+                  {paginationData.paginatedData.map((item) => (
                     <TableRow key={item.auditId}>
                       <TableCell className="font-medium">{item.timestamp || "—"}</TableCell>
                       <TableCell className="text-muted-foreground">{item.userId || "—"}</TableCell>
@@ -159,16 +216,16 @@ export default function AuditLogs() {
             )}
             {!loading && data.length > 0 && (
               <TablePagination
-                currentPage={pagination.currentPage}
-                totalPages={pagination.totalPages}
-                pageSize={pagination.pageSize}
-                startIndex={pagination.startIndex}
-                endIndex={pagination.endIndex}
-                totalItems={pagination.totalItems}
-                onPageChange={pagination.goToPage}
-                onPageSizeChange={pagination.setPageSize}
-                onPrevious={pagination.previousPage}
-                onNext={pagination.nextPage}
+                currentPage={paginationData.currentPage}
+                totalPages={paginationData.totalPages}
+                pageSize={paginationData.pageSize}
+                startIndex={paginationData.startIndex}
+                endIndex={paginationData.endIndex}
+                totalItems={paginationData.totalItems}
+                onPageChange={paginationData.goToPage}
+                onPageSizeChange={paginationData.setPageSize}
+                onPrevious={paginationData.previousPage}
+                onNext={paginationData.nextPage}
               />
             )}
           </CardContent>
