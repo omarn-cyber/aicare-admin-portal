@@ -31,7 +31,7 @@ import EmptyState from "@/components/EmptyState";
 import { Badge } from "@/components/ui/badge";
 
 interface Prompt {
-  promptId: number;
+  promptId: string;
   name: string;
   description: string;
   language: string;
