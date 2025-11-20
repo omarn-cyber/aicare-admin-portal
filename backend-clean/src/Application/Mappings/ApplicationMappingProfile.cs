@@ -3,6 +3,9 @@ using AICare.Application.DTOs.Facilities;
 using AICare.Application.DTOs.Users;
 using AICare.Application.DTOs.Roles;
 using AICare.Application.DTOs.AIProvider;
+using AICare.Application.DTOs.Tool;
+using AICare.Application.DTOs.Prompt;
+using AICare.Application.DTOs.Workflow;
 using AICare.Domain.Entities;
 
 namespace AICare.Application.Mappings;
@@ -32,5 +35,20 @@ public class ApplicationMappingProfile : Profile
         CreateMap<AIProvider, AIProviderDto>();
         CreateMap<CreateAIProviderDto, AIProvider>();
         CreateMap<UpdateAIProviderDto, AIProvider>();
+
+        // Tool mappings
+        CreateMap<Tool, ToolDto>();
+        CreateMap<CreateToolDto, Tool>();
+        CreateMap<UpdateToolDto, Tool>();
+
+        // Prompt mappings
+        CreateMap<Prompt, PromptDto>();
+        CreateMap<CreatePromptDto, Prompt>();
+        CreateMap<UpdatePromptDto, Prompt>();
+
+        // Workflow mappings
+        CreateMap<Workflow, WorkflowDto>();
+        CreateMap<CreateWorkflowDto, Workflow>();
+        CreateMap<UpdateWorkflowDto, Workflow>();
     }
 }

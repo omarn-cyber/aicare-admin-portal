@@ -9,6 +9,9 @@ public interface IUnitOfWork : IDisposable
     IRepository<Role> Roles { get; }
     IRepository<UserRoleAssignment> UserRoleAssignments { get; }
     IRepository<AIProvider> AIProviders { get; }
+    IRepository<Tool> Tools { get; }
+    IRepository<Prompt> Prompts { get; }
+    IRepository<Workflow> Workflows { get; }
 
     Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
     Task BeginTransactionAsync(CancellationToken cancellationToken = default);

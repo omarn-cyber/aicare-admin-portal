@@ -21,6 +21,9 @@ public static class ServiceExtensions
         services.AddScoped<IUserService, UserService>();
         services.AddScoped<IRoleService, RoleService>();
         services.AddScoped<IAIProviderService, AIProviderService>();
+        services.AddScoped<IToolService, ToolService>();
+        services.AddScoped<IPromptService, PromptService>();
+        services.AddScoped<IWorkflowService, WorkflowService>();
 
         return services;
     }

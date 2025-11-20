@@ -18,6 +18,9 @@ public class UnitOfWork : IUnitOfWork
         Roles = new Repository<Role>(_context);
         UserRoleAssignments = new Repository<UserRoleAssignment>(_context);
         AIProviders = new Repository<AIProvider>(_context);
+        Tools = new Repository<Tool>(_context);
+        Prompts = new Repository<Prompt>(_context);
+        Workflows = new Repository<Workflow>(_context);
     }
 
     public IRepository<Facility> Facilities { get; }
@@ -25,6 +28,9 @@ public class UnitOfWork : IUnitOfWork
     public IRepository<Role> Roles { get; }
     public IRepository<UserRoleAssignment> UserRoleAssignments { get; }
     public IRepository<AIProvider> AIProviders { get; }
+    public IRepository<Tool> Tools { get; }
+    public IRepository<Prompt> Prompts { get; }
+    public IRepository<Workflow> Workflows { get; }
 
     public async Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
     {

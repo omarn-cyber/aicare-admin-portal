@@ -15,6 +15,9 @@ public class ApplicationDbContext : DbContext
     public DbSet<Role> Roles => Set<Role>();
     public DbSet<UserRoleAssignment> UserRoleAssignments => Set<UserRoleAssignment>();
     public DbSet<AIProvider> AIProviders => Set<AIProvider>();
+    public DbSet<Tool> Tools => Set<Tool>();
+    public DbSet<Prompt> Prompts => Set<Prompt>();
+    public DbSet<Workflow> Workflows => Set<Workflow>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -29,5 +32,8 @@ public class ApplicationDbContext : DbContext
         modelBuilder.Entity<Role>().HasQueryFilter(e => !e.IsDeleted);
         modelBuilder.Entity<UserRoleAssignment>().HasQueryFilter(e => !e.IsDeleted);
         modelBuilder.Entity<AIProvider>().HasQueryFilter(e => !e.IsDeleted);
+        modelBuilder.Entity<Tool>().HasQueryFilter(e => !e.IsDeleted);
+        modelBuilder.Entity<Prompt>().HasQueryFilter(e => !e.IsDeleted);
+        modelBuilder.Entity<Workflow>().HasQueryFilter(e => !e.IsDeleted);
     }
 }

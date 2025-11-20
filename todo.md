@@ -459,3 +459,50 @@
 10. Fix frontend routing issues
 11. Remove temporary auth bypass
 12. Save final checkpoint
+
+
+## Phase 21: Complete Tool/Prompt/Workflow Backend Implementation
+
+### Tool Entity Completion
+- [x] Create IToolService interface
+- [x] Create ToolService implementation
+- [x] Create ToolsController with full CRUD
+- [x] Create Tool EF Core configuration
+- [x] Add Tool to IUnitOfWork and UnitOfWork
+- [x] Add Tool DbSet to ApplicationDbContext
+- [x] Add Tool mappings to AutoMapper profile
+- [x] Register ToolService in DI container
+
+### Prompt Entity Completion
+- [x] Create IPromptService interface
+- [x] Create PromptService implementation
+- [x] Create PromptsController with full CRUD
+- [x] Create Prompt EF Core configuration
+- [x] Add Prompt to IUnitOfWork and UnitOfWork
+- [x] Add Prompt DbSet to ApplicationDbContext
+- [x] Add Prompt mappings to AutoMapper profile
+- [x] Register PromptService in DI container
+
+### Workflow Entity Completion
+- [x] Create IWorkflowService interface
+- [x] Create WorkflowService implementation
+- [x] Create WorkflowsController with full CRUD
+- [x] Create Workflow EF Core configuration
+- [x] Add Workflow to IUnitOfWork and UnitOfWork
+- [x] Add Workflow DbSet to ApplicationDbContext
+- [x] Add Workflow mappings to AutoMapper profile
+- [x] Register WorkflowService in DI container
+
+### Database Migrations
+- [ ] Create migration for Tool, Prompt, Workflow entities
+- [ ] Review generated migration SQL
+- [ ] Apply migration to database
+- [ ] Verify tables created correctly
+
+### Testing
+- [ ] Test Tool CRUD endpoints (GET, POST, PUT, DELETE, Activate, Deactivate)
+- [ ] Test Prompt CRUD endpoints (GET, POST, PUT, DELETE, Activate, Deactivate)
+- [ ] Test Workflow CRUD endpoints (GET, POST, PUT, DELETE, Activate, Deactivate)
+- [ ] Verify soft delete works correctly
+- [ ] Verify authorization works on all endpoints
+- [ ] Save final checkpoint
