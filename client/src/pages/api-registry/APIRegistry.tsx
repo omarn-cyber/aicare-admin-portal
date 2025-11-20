@@ -247,7 +247,7 @@ export default function APIRegistry() {
         </div>
 
         {/* Tabs */}
-        <Tabs value={activeTab} onValueChange={setActiveTab}>
+        <Tabs defaultValue="internal" value={activeTab} onValueChange={setActiveTab}>
           <TabsList className="grid w-full max-w-md grid-cols-2">
             <TabsTrigger value="internal">
               Internal APIs ({filteredInternalAPIs.length})
