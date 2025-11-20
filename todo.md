@@ -566,3 +566,72 @@
 - [x] Grant explicit permissions on Tools, Prompts, Workflows tables
 - [x] Verify table ownership
 - [x] Test GET /api/tools endpoint successfully
+
+
+## Phase 25: API Registry with UIL Connector Management
+
+### Verify CRUD Operations (Immediate)
+- [ ] Restart backend with Npgsql timestamp fix
+- [ ] Test PUT /api/tools/{id} (update tool)
+- [ ] Test DELETE /api/tools/{id} (soft delete)
+- [ ] Test POST /api/tools/{id}/activate
+- [ ] Test POST /api/tools/{id}/deactivate
+- [ ] Test same operations for Prompts and Workflows
+- [ ] Re-enable authorization on controllers
+- [ ] Test login endpoint with JWT
+
+### UIL Connector Entity & Backend
+- [ ] Create UILConnector domain entity with all mandatory fields
+- [ ] Create APIEndpoint value object
+- [ ] Create ChatMessage value object for AI conversation history
+- [ ] Create UILConnector DTOs (Create, Update, Response)
+- [ ] Create IUILConnectorService interface
+- [ ] Create UILConnectorService implementation
+- [ ] Create UILConnectorsController with CRUD endpoints
+- [ ] Create EF Core configuration for UILConnector
+- [ ] Add UILConnector to DbContext and UnitOfWork
+- [ ] Add AutoMapper mappings
+- [ ] Register service in DI container
+- [ ] Create database migration for UILConnector table
+
+### API Registry Screen (Frontend)
+- [ ] Create APIRegistry page component
+- [ ] Build tab navigation (Internal APIs / External APIs)
+- [ ] Build Internal APIs tab (reads from Swagger JSON)
+- [ ] Build External APIs tab (UIL Connectors list)
+- [ ] Create UILConnectorForm component
+- [ ] Add input method selection (Upload / AI / Manual)
+- [ ] Build manual entry form with validation
+- [ ] Add real-time completion progress indicator
+- [ ] Add "Test Connection" button
+- [ ] Add "Save" button (disabled until 100% complete)
+
+### AI-Assisted Documentation
+- [ ] Create IAceQuantumService interface
+- [ ] Create AceQuantumService implementation
+- [ ] Create APIDocumentationAssistant service
+- [ ] Create APISpecificationValidator service
+- [ ] Build AI conversation panel component
+- [ ] Implement conversational API documentation flow
+- [ ] Add file upload for API specifications (OpenAPI/Swagger/Postman)
+- [ ] Build AI suggestion display component
+- [ ] Implement real-time validation feedback
+
+### Testing & Activation
+- [ ] Create APIConnectionTester service
+- [ ] Implement connection test for different auth types
+- [ ] Create APIActivationValidator service
+- [ ] Implement mandatory field enforcement
+- [ ] Build sample request/response capture
+- [ ] Create API call audit log entity
+- [ ] Build audit log screen
+- [ ] Test full API registration flow
+
+### Tool Management Integration
+- [ ] Update Tool creation form
+- [ ] Add API source selection (Internal vs External)
+- [ ] Build Internal API dropdown (from Swagger)
+- [ ] Build External API dropdown (from UIL Connectors)
+- [ ] Prevent manual URL entry (force selection)
+- [ ] Update Tool entity to reference UILConnectorId
+- [ ] Test tool creation with API selection

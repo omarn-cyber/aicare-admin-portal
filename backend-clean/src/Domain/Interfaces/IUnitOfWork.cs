@@ -12,6 +12,7 @@ public interface IUnitOfWork : IDisposable
     IRepository<Tool> Tools { get; }
     IRepository<Prompt> Prompts { get; }
     IRepository<Workflow> Workflows { get; }
+    IRepository<UILConnector> UILConnectors { get; }
 
     Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
     Task BeginTransactionAsync(CancellationToken cancellationToken = default);

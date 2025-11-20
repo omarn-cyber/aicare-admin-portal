@@ -21,6 +21,7 @@ public class UnitOfWork : IUnitOfWork
         Tools = new Repository<Tool>(_context);
         Prompts = new Repository<Prompt>(_context);
         Workflows = new Repository<Workflow>(_context);
+        UILConnectors = new Repository<UILConnector>(_context);
     }
 
     public IRepository<Facility> Facilities { get; }
@@ -31,6 +32,7 @@ public class UnitOfWork : IUnitOfWork
     public IRepository<Tool> Tools { get; }
     public IRepository<Prompt> Prompts { get; }
     public IRepository<Workflow> Workflows { get; }
+    public IRepository<UILConnector> UILConnectors { get; }
 
     public async Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
     {

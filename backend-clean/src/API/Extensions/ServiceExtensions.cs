@@ -24,6 +24,10 @@ public static class ServiceExtensions
         services.AddScoped<IToolService, ToolService>();
         services.AddScoped<IPromptService, PromptService>();
         services.AddScoped<IWorkflowService, WorkflowService>();
+        services.AddScoped<IUILConnectorService, UILConnectorService>();
+
+        // HttpClient for UIL connector testing
+        services.AddHttpClient();
 
         return services;
     }

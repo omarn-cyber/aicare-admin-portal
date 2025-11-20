@@ -6,6 +6,7 @@ using AICare.Application.DTOs.AIProvider;
 using AICare.Application.DTOs.Tool;
 using AICare.Application.DTOs.Prompt;
 using AICare.Application.DTOs.Workflow;
+using AICare.Application.DTOs.UILConnector;
 using AICare.Domain.Entities;
 
 namespace AICare.Application.Mappings;
@@ -50,5 +51,11 @@ public class ApplicationMappingProfile : Profile
         CreateMap<Workflow, WorkflowDto>();
         CreateMap<CreateWorkflowDto, Workflow>();
         CreateMap<UpdateWorkflowDto, Workflow>();
+
+        // UILConnector mappings
+        CreateMap<UILConnector, UILConnectorDto>();
+        CreateMap<CreateUILConnectorDto, UILConnector>();
+        CreateMap<UpdateUILConnectorDto, UILConnector>();
+        CreateMap<APIEndpoint, APIEndpointDto>().ReverseMap();
     }
 }
