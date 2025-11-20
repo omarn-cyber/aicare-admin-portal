@@ -200,3 +200,66 @@
 - [ ] Test all CRUD operations with database persistence
 - [ ] Seed database with initial data
 - [ ] Save checkpoint with full-stack implementation
+
+
+## Phase 18: .NET Backend - Application Layer Implementation
+
+### Core Entities
+- [x] Create Facility DTOs (FacilityDto, CreateFacilityDto, UpdateFacilityDto)
+- [x] Create Facility validators
+- [x] Create Facility service interface and implementation
+- [x] Create Role DTOs
+- [x] Create Role validators
+- [x] Create Role service
+- [x] Create UserRoleAssignment DTOs
+- [x] Create UserRoleAssignment validators
+- [x] Create UserRoleAssignment service
+
+### UIL Entities
+- [x] Create ApiDefinition DTOs
+- [x] Create ApiDefinition validators
+- [x] Create ApiDefinition service
+- [x] Create IntegrationProfile DTOs
+- [x] Create IntegrationProfile validators
+- [x] Create IntegrationProfile service
+- [x] Create FieldMapping DTOs
+- [x] Create FieldMapping validators
+- [x] Create FieldMapping service
+
+### ACE Entities
+- [x] Create Prompt DTOs
+- [x] Create Prompt validators
+- [x] Create Prompt service
+- [x] Create Tool DTOs
+- [x] Create Tool validators
+- [x] Create Tool service
+- [x] Create Workflow DTOs
+- [x] Create Workflow validators
+- [x] Create Workflow service
+- [x] Create WorkflowAssignment DTOs
+- [x] Create WorkflowAssignment validators
+- [x] Create WorkflowAssignment service
+
+### Logging Entities
+- [x] Create AuditLog DTOs
+- [x] Create AuditLog validators
+- [x] Create AuditLog service
+- [x] Create IntegrationLog DTOs
+- [x] Create IntegrationLog validators
+- [x] Create IntegrationLog service
+
+### AI Entities
+- [x] Create AIProvider DTOs
+- [x] Create AIProvider validators
+- [x] Create AIProvider service
+- [x] Create AIQuota DTOs
+- [x] Create AIQuota validators
+- [x] Create AIQuota service
+- [x] Create TokenUsageLog DTOs
+- [x] Create TokenUsageLog validators
+- [x] Create TokenUsageLog service
+
+### Configuration
+- [x] Create AutoMapper profiles for all entities
+- [x] Configure dependency injection
+- [ ] Test all services compile successfully
