@@ -29,6 +29,8 @@ import { toast } from "sonner";
 import LoadingSkeleton from "@/components/LoadingSkeleton";
 import EmptyState from "@/components/EmptyState";
 import { Badge } from "@/components/ui/badge";
+import { usePagination } from "@/hooks/usePagination";
+import TablePagination from "@/components/TablePagination";
 
 interface IntegrationProfile {
   profileId: string;
@@ -39,6 +41,7 @@ interface IntegrationProfile {
 
 export default function IntegrationProfiles() {
   const [data, setData] = useState<IntegrationProfile[]>([]);
+  const pagination = usePagination({ data, initialPageSize: 10 });
   const [loading, setLoading] = useState(true);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
@@ -164,7 +167,7 @@ export default function IntegrationProfiles() {
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {data.map((item) => (
+                  {pagination.paginatedData.map((item) => (
                     <TableRow key={item.profileId}>
                       <TableCell className="font-medium">{item.actionType || "—"}</TableCell>
                       <TableCell className="text-muted-foreground">{item.dataType || "—"}</TableCell>
@@ -193,6 +196,20 @@ export default function IntegrationProfiles() {
                   ))}
                 </TableBody>
               </Table>
+            )}
+            {!loading && data.length > 0 && (
+              <TablePagination
+                currentPage={pagination.currentPage}
+                totalPages={pagination.totalPages}
+                pageSize={pagination.pageSize}
+                startIndex={pagination.startIndex}
+                endIndex={pagination.endIndex}
+                totalItems={pagination.totalItems}
+                onPageChange={pagination.goToPage}
+                onPageSizeChange={pagination.setPageSize}
+                onPrevious={pagination.previousPage}
+                onNext={pagination.nextPage}
+              />
             )}
           </CardContent>
         </Card>

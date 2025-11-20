@@ -1,6 +1,9 @@
 import DashboardLayout from "@/components/DashboardLayout";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Activity, Database, FileText, Users, TrendingUp, AlertCircle, CheckCircle2, Clock } from "lucide-react";
+import LineChart from "@/components/charts/LineChart";
+import BarChart from "@/components/charts/BarChart";
+import PieChart from "@/components/charts/PieChart";
 import { useEffect, useState } from "react";
 import { api } from "@/lib/api";
 import { Badge } from "@/components/ui/badge";
@@ -11,10 +14,39 @@ export default function Dashboard() {
   const [llmUsage, setLlmUsage] = useState<any>(null);
   const [recentActivity, setRecentActivity] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
+  const [workflowTrend, setWorkflowTrend] = useState<any[]>([]);
+  const [llmUsageTrend, setLlmUsageTrend] = useState<any[]>([]);
+  const [providerDistribution, setProviderDistribution] = useState<any[]>([]);
 
   useEffect(() => {
     loadDashboardData();
   }, []);
+
+  const generateMockWorkflowTrend = () => {
+    const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+    return days.map(day => ({
+      day,
+      completed: Math.floor(Math.random() * 50) + 20,
+      failed: Math.floor(Math.random() * 10),
+      running: Math.floor(Math.random() * 15) + 5,
+    }));
+  };
+
+  const generateMockLlmUsageTrend = () => {
+    const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+    return days.map(day => ({
+      day,
+      tokens: Math.floor(Math.random() * 50000) + 10000,
+      cost: (Math.random() * 50 + 10).toFixed(2),
+    }));
+  };
+
+  const generateMockProviderDistribution = () => [
+    { name: 'OpenAI', value: 45 },
+    { name: 'Gemini', value: 25 },
+    { name: 'Claude', value: 20 },
+    { name: 'Azure', value: 10 },
+  ];
 
   const loadDashboardData = async () => {
     try {
@@ -28,6 +60,11 @@ export default function Dashboard() {
       setWorkflowStats(workflowRes.data);
       setLlmUsage(llmRes.data);
       setRecentActivity(activityRes.data);
+      
+      // Generate mock trend data for visualization (replace with real API data later)
+      setWorkflowTrend(generateMockWorkflowTrend());
+      setLlmUsageTrend(generateMockLlmUsageTrend());
+      setProviderDistribution(generateMockProviderDistribution());
     } catch (error) {
       console.error('Failed to load dashboard data:', error);
     } finally {
@@ -217,6 +254,56 @@ export default function Dashboard() {
           </Card>
         </div>
 
+        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-2">
+          <Card>
+            <CardHeader>
+              <CardTitle>Workflow Execution Trends</CardTitle>
+              <CardDescription>Daily workflow status over the last week</CardDescription>
+            </CardHeader>
+            <CardContent>
+              {loading ? (
+                <div className="h-[300px] flex items-center justify-center">
+                  <div className="animate-pulse text-muted-foreground">Loading chart...</div>
+                </div>
+              ) : (
+                <BarChart
+                  data={workflowTrend}
+                  xKey="day"
+                  bars={[
+                    { key: 'completed', color: '#10b981', name: 'Completed' },
+                    { key: 'failed', color: '#ef4444', name: 'Failed' },
+                    { key: 'running', color: '#3b82f6', name: 'Running' },
+                  ]}
+                  height={300}
+                />
+              )}
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader>
+              <CardTitle>LLM Usage Trends</CardTitle>
+              <CardDescription>Token consumption over the last week</CardDescription>
+            </CardHeader>
+            <CardContent>
+              {loading ? (
+                <div className="h-[300px] flex items-center justify-center">
+                  <div className="animate-pulse text-muted-foreground">Loading chart...</div>
+                </div>
+              ) : (
+                <LineChart
+                  data={llmUsageTrend}
+                  xKey="day"
+                  lines={[
+                    { key: 'tokens', color: '#6366f1', name: 'Tokens' },
+                  ]}
+                  height={300}
+                />
+              )}
+            </CardContent>
+          </Card>
+        </div>
+
         <div className="grid gap-4 md:grid-cols-2">
           <Card>
             <CardHeader>
@@ -253,6 +340,28 @@ export default function Dashboard() {
             </CardContent>
           </Card>
 
+          <Card>
+            <CardHeader>
+              <CardTitle>LLM Provider Distribution</CardTitle>
+              <CardDescription>Usage by provider</CardDescription>
+            </CardHeader>
+            <CardContent>
+              {loading ? (
+                <div className="h-[300px] flex items-center justify-center">
+                  <div className="animate-pulse text-muted-foreground">Loading chart...</div>
+                </div>
+              ) : (
+                <PieChart
+                  data={providerDistribution}
+                  colors={['#3b82f6', '#10b981', '#f59e0b', '#ef4444']}
+                  height={300}
+                />
+              )}
+            </CardContent>
+          </Card>
+        </div>
+
+        <div className="grid gap-4 md:grid-cols-2">
           <Card>
             <CardHeader>
               <CardTitle>Platform Components</CardTitle>

@@ -87,3 +87,148 @@ const { filteredData, setSearchQuery, handleFilterChange } = useTableFiltering({
 
 ---
 
+
+
+## Phase 2: Dashboard Visualization Enhancement (22:28 GMT+2)
+
+### Decision 3: Chart Library Selection
+
+**Requirement:** Add visual analytics to the dashboard for workflow executions, LLM usage, and platform health.
+
+**Options Considered:**
+1. **Chart.js** - Popular, feature-rich, large bundle size (~200KB)
+2. **Recharts** - React-native, composable, good TypeScript support (~100KB)
+3. **Victory** - Flexible, animation-heavy, complex API
+4. **Tremor** - Tailwind-based, simple, limited customization
+
+**Decision:** Use **Recharts**
+
+**Rationale:**
+- **React-Native:** Built for React, uses React components
+- **TypeScript Support:** Excellent type definitions
+- **Composable:** Easy to customize and combine charts
+- **Reasonable Size:** ~100KB is acceptable for admin portal
+- **Tailwind Compatible:** Works well with our design system
+- **Active Maintenance:** Regular updates, good community
+
+**Implementation Plan:**
+1. Install recharts
+2. Create reusable chart components
+3. Add to dashboard: Line chart (LLM usage over time), Bar chart (workflow executions), Pie chart (provider distribution)
+4. Ensure responsive design
+
+---
+
+
+## Decision 4: Pagination Strategy
+
+**Requirement:** Add pagination to all data tables to handle large datasets efficiently.
+
+**Options Considered:**
+1. **Client-side pagination** - Simple, no backend changes, all data loaded at once
+2. **Server-side pagination** - Efficient, scalable, requires backend API support
+3. **Infinite scroll** - Modern UX, complex state management
+4. **Cursor-based pagination** - Best for real-time data, complex implementation
+
+**Decision:** Implement **hybrid approach**
+- **Client-side pagination** for now (backend APIs don't support pagination yet)
+- **Architecture ready for server-side** when backend adds pagination support
+- Use shadcn/ui Pagination component for consistency
+
+**Rationale:**
+- Backend APIs currently return full datasets without pagination parameters
+- Client-side pagination provides immediate value without backend changes
+- Component design allows easy migration to server-side later
+- Typical admin portal datasets are manageable on client side
+- Maintains performance with reasonable page sizes (10-50 items)
+
+**Implementation:**
+- Create reusable `usePagination` hook
+- Add Pagination component to all table views
+- Default page size: 10 items
+- Allow user to change page size (10, 25, 50, 100)
+- Show total count and current range
+
+**Future Migration Path:**
+When backend adds pagination:
+1. Update API client to accept `page` and `pageSize` parameters
+2. Modify `usePagination` hook to trigger API calls on page change
+3. Update loading states to show during pagination
+4. No UI changes needed - seamless upgrade
+
+---
+
+
+## Phase 2 Complete: Dashboard Visualization & Pagination (22:35 GMT+2)
+
+**Completed Work:**
+1. ✅ Installed Recharts library (~100KB)
+2. ✅ Created 3 reusable chart components (LineChart, BarChart, PieChart)
+3. ✅ Added visual analytics to dashboard:
+   - Bar chart: Workflow execution trends (completed/failed/running)
+   - Line chart: LLM token usage over time
+   - Pie chart: Provider distribution
+4. ✅ Created `usePagination` hook for client-side pagination
+5. ✅ Created `TablePagination` component with page controls and size selector
+6. ✅ Added pagination to all 10 CRUD screens
+
+**Results:**
+- Dashboard now has professional data visualization
+- All tables support pagination (10/25/50/100 items per page)
+- Smart page number display with ellipsis
+- Shows "X to Y of Z results"
+- Zero TypeScript errors
+
+**Architecture Notes:**
+- Charts use mock data currently (ready for real API integration)
+- Pagination is client-side but architected for easy server-side migration
+- All components follow healthcare design theme (blue/indigo palette)
+
+---
+
+## Phase 3: Search & Filtering Enhancement (22:35 GMT+2)
+
+### Decision 5: Search/Filter Implementation Strategy
+
+**Requirement:** Add search and filtering capabilities to all data tables to help users find specific records quickly.
+
+**Options Considered:**
+1. **Global search only** - Simple, but limited functionality
+2. **Column-specific filters** - Powerful, but complex UI
+3. **Combined search + status filters** - Balanced approach
+4. **Advanced filter builder** - Overkill for admin portal
+
+**Decision:** Implement **combined search + contextual filters**
+- Global search across multiple fields
+- Status/type filters where relevant (Active/Inactive, Provider types, etc.)
+- Debounced search for performance
+- Filter state persists during pagination
+
+**Rationale:**
+- Users need to quickly find specific records by name, email, etc.
+- Status filters are common use case (show only active users, etc.)
+- Debouncing prevents excessive re-renders during typing
+- Works seamlessly with existing pagination
+- Maintains good UX without overwhelming interface
+
+**Implementation Plan:**
+1. Create `SearchBar` component with debounced input
+2. Add filter dropdowns for status/type fields
+3. Integrate with pagination (search/filter then paginate)
+4. Add to each CRUD screen with appropriate search fields
+5. Show result count after filtering
+
+**Search Fields by Screen:**
+- Users: username, email, fullName
+- Facilities: name, location, contactEmail
+- Roles: name, description
+- API Definitions: name, endpoint
+- Integration Profiles: name, description
+- Prompts: name, description, category
+- Tools: name, description
+- Workflows: name, description
+- Workflow Assignments: workflowName, userName
+- Audit Logs: actionType, entityType, userName
+
+---
+

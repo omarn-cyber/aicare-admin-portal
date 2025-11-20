@@ -29,6 +29,8 @@ import { toast } from "sonner";
 import LoadingSkeleton from "@/components/LoadingSkeleton";
 import EmptyState from "@/components/EmptyState";
 import { Badge } from "@/components/ui/badge";
+import { usePagination } from "@/hooks/usePagination";
+import TablePagination from "@/components/TablePagination";
 
 interface Prompt {
   promptId: string;
@@ -39,6 +41,7 @@ interface Prompt {
 
 export default function Prompts() {
   const [data, setData] = useState<Prompt[]>([]);
+  const pagination = usePagination({ data, initialPageSize: 10 });
   const [loading, setLoading] = useState(true);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
@@ -164,7 +167,7 @@ export default function Prompts() {
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {data.map((item) => (
+                  {pagination.paginatedData.map((item) => (
                     <TableRow key={item.promptId}>
                       <TableCell className="font-medium">{item.name || "—"}</TableCell>
                       <TableCell className="text-muted-foreground">{item.description || "—"}</TableCell>
@@ -189,6 +192,20 @@ export default function Prompts() {
                   ))}
                 </TableBody>
               </Table>
+            )}
+            {!loading && data.length > 0 && (
+              <TablePagination
+                currentPage={pagination.currentPage}
+                totalPages={pagination.totalPages}
+                pageSize={pagination.pageSize}
+                startIndex={pagination.startIndex}
+                endIndex={pagination.endIndex}
+                totalItems={pagination.totalItems}
+                onPageChange={pagination.goToPage}
+                onPageSizeChange={pagination.setPageSize}
+                onPrevious={pagination.previousPage}
+                onNext={pagination.nextPage}
+              />
             )}
           </CardContent>
         </Card>

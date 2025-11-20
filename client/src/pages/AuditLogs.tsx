@@ -17,6 +17,8 @@ import { toast } from "sonner";
 import LoadingSkeleton from "@/components/LoadingSkeleton";
 import EmptyState from "@/components/EmptyState";
 import { Badge } from "@/components/ui/badge";
+import { usePagination } from "@/hooks/usePagination";
+import TablePagination from "@/components/TablePagination";
 
 interface AuditLog {
   userId: string;
@@ -33,6 +35,7 @@ interface AuditLog {
 
 export default function AuditLogs() {
   const [data, setData] = useState<AuditLog[]>([]);
+  const pagination = usePagination({ data, initialPageSize: 10 });
   const [loading, setLoading] = useState(true);
 
 
@@ -89,7 +92,7 @@ export default function AuditLogs() {
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {data.map((item) => (
+                  {pagination.paginatedData.map((item) => (
                     <TableRow key={item.auditId}>
                       <TableCell className="font-medium">{item.timestamp || "—"}</TableCell>
                       <TableCell className="text-muted-foreground">{item.userId || "—"}</TableCell>
@@ -100,6 +103,20 @@ export default function AuditLogs() {
                   ))}
                 </TableBody>
               </Table>
+            )}
+            {!loading && data.length > 0 && (
+              <TablePagination
+                currentPage={pagination.currentPage}
+                totalPages={pagination.totalPages}
+                pageSize={pagination.pageSize}
+                startIndex={pagination.startIndex}
+                endIndex={pagination.endIndex}
+                totalItems={pagination.totalItems}
+                onPageChange={pagination.goToPage}
+                onPageSizeChange={pagination.setPageSize}
+                onPrevious={pagination.previousPage}
+                onNext={pagination.nextPage}
+              />
             )}
           </CardContent>
         </Card>

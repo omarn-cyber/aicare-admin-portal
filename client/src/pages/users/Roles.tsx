@@ -29,6 +29,8 @@ import { toast } from "sonner";
 import LoadingSkeleton from "@/components/LoadingSkeleton";
 import EmptyState from "@/components/EmptyState";
 import { Badge } from "@/components/ui/badge";
+import { usePagination } from "@/hooks/usePagination";
+import TablePagination from "@/components/TablePagination";
 
 interface Role {
   roleId: number;
@@ -38,6 +40,7 @@ interface Role {
 
 export default function Roles() {
   const [data, setData] = useState<Role[]>([]);
+  const pagination = usePagination({ data, initialPageSize: 10 });
   const [loading, setLoading] = useState(true);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
@@ -159,7 +162,7 @@ export default function Roles() {
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {data.map((item) => (
+                  {pagination.paginatedData.map((item) => (
                     <TableRow key={item.roleId}>
                       <TableCell className="font-medium">{item.name || "—"}</TableCell>
                       <TableCell className="text-muted-foreground">{item.description || "—"}</TableCell>
@@ -183,6 +186,20 @@ export default function Roles() {
                   ))}
                 </TableBody>
               </Table>
+            )}
+            {!loading && data.length > 0 && (
+              <TablePagination
+                currentPage={pagination.currentPage}
+                totalPages={pagination.totalPages}
+                pageSize={pagination.pageSize}
+                startIndex={pagination.startIndex}
+                endIndex={pagination.endIndex}
+                totalItems={pagination.totalItems}
+                onPageChange={pagination.goToPage}
+                onPageSizeChange={pagination.setPageSize}
+                onPrevious={pagination.previousPage}
+                onNext={pagination.nextPage}
+              />
             )}
           </CardContent>
         </Card>
