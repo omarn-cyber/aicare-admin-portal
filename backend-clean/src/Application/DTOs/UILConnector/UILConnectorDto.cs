@@ -1,5 +1,7 @@
 namespace AICare.Application.DTOs.UILConnector;
 
+using AICare.Application.DTOs.CustomParameter;
+
 public class UILConnectorDto
 {
     public int Id { get; set; }
@@ -29,6 +31,7 @@ public class UILConnectorDto
     public string Status { get; set; } = string.Empty;
     public bool IsActive { get; set; }
     public List<APIEndpointDto> Endpoints { get; set; } = new();
+    public List<CustomParameterDto> CustomParameters { get; set; } = new();
     public DateTime CreatedAt { get; set; }
     public DateTime? UpdatedAt { get; set; }
     public string CreatedBy { get; set; } = string.Empty;
@@ -68,6 +71,7 @@ public class CreateUILConnectorDto
     public List<string>? ComplianceTags { get; set; }
     public string? DocumentationSource { get; set; }
     public List<APIEndpointDto>? Endpoints { get; set; }
+    public List<CreateCustomParameterDto>? CustomParameters { get; set; }
 }
 
 public class UpdateUILConnectorDto
@@ -92,6 +96,7 @@ public class UpdateUILConnectorDto
     public List<string>? ComplianceTags { get; set; }
     public string? DocumentationSource { get; set; }
     public List<APIEndpointDto>? Endpoints { get; set; }
+    public List<CreateCustomParameterDto>? CustomParameters { get; set; }
 }
 
 public class TestConnectionDto

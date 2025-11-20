@@ -669,3 +669,167 @@
 - [x] Integrate with POST /api/uil-connectors endpoint
 - [x] Show success/error toast notifications
 - [ ] Test dialog with various input combinations
+
+
+## Phase 21: API Registry Testing - Activation Flow & Connection Testing
+
+### Test Activation Flow
+- [ ] Verify activation requirements (completeness >= 50%, connection test passed)
+- [ ] Test activation with incomplete connector (should fail)
+- [ ] Test activation without connection test (should fail)
+- [ ] Test successful activation with all requirements met
+- [ ] Verify status change from Draft to Active
+- [ ] Verify IsActive flag updates in database
+
+### Implement Connection Testing
+- [ ] Review existing connection test endpoint/logic
+- [ ] Implement test button functionality in UI
+- [ ] Test with valid API credentials (OpenAI GPT-4)
+- [ ] Test with invalid credentials (should fail gracefully)
+- [ ] Verify test results stored in database (LastTestedAt, ConnectionTestPassed)
+- [ ] Verify test error messages display correctly
+
+### Test ACE Quantum AI Assistant
+- [ ] Locate AI assistant chat interface in API Registry
+- [ ] Test conversational API documentation feature
+- [ ] Verify AIConversationHistory stores messages
+- [ ] Verify AISuggestions field populates
+- [ ] Test AI-generated endpoint descriptions
+- [ ] Test AI-assisted field completion
+
+### Final Checkpoint
+- [ ] Save checkpoint with all test results
+- [ ] Document findings and recommendations
+- [ ] Deliver final report to user
+
+
+## Phase 22: Dynamic Custom Parameter System for API Registry
+
+### Backend - Dynamic Parameter Entity
+- [x] Create CustomParameter entity (Id, UILConnectorId, Name, Value, Location, Required, Description)
+- [x] Add CustomParameters collection to UILConnector entity (List<CustomParameter>)
+- [x] Create CustomParameterDto (name, value, location, required, description)
+- [x] Update CreateUILConnectorDto to accept List<CustomParameterDto>
+- [x] Update UpdateUILConnectorDto to accept List<CustomParameterDto>
+- [ ] Create database migration for CustomParameters table
+- [ ] Apply migration to database
+- [ ] Update UILConnectorService to save/update custom parameters
+- [ ] Update TestConnectionAsync to use custom parameters (headers, query, body)
+
+### Frontend - Dynamic Parameter Builder UI
+- [ ] Create CustomParameterInput component (add/remove parameter rows)
+- [ ] Add parameter fields: Name, Value, Location dropdown (header/query/body), Required checkbox
+- [ ] Add "Add Parameter" button to dynamically add new rows
+- [ ] Add "Remove" button for each parameter row
+- [ ] Integrate CustomParameterInput into Add External API dialog
+- [ ] Update form submission to include custom parameters array
+- [ ] Add validation for parameter names (no duplicates)
+
+### Test Connection with Custom Parameters
+- [ ] Update TestConnectionAsync to inject custom parameters:
+  - Location=header → Add to request.Headers
+  - Location=query → Add to URL query string
+  - Location=body → Merge into JSON body
+- [ ] Test with OpenAI (body parameters: model, temperature, max_tokens)
+- [ ] Test with custom headers (X-API-Version, X-Client-ID)
+- [ ] Test with query parameters (?api_key=xxx&format=json)
+- [ ] Verify required parameters are validated before test
+
+### Testing & Validation
+- [ ] Test creating connector with 5+ custom parameters
+- [ ] Test updating/removing custom parameters
+- [ ] Test connection with dynamic parameters
+- [ ] Verify parameters are stored and retrieved correctly
+- [ ] Test with different API types (REST, FHIR, GraphQL)
+
+
+## Phase 23: Enterprise-Level Scalability & No-Code Features
+
+### Configuration Templates (Pre-built API Templates)
+- [ ] Create APITemplate entity (name, description, baseUrl, authType, defaultParameters)
+- [ ] Build template library for common APIs (OpenAI, Stripe, Twilio, SendGrid, etc.)
+- [ ] Add "Use Template" button in Add External API dialog
+- [ ] Implement template selection UI with preview
+- [ ] Auto-populate fields when template is selected
+- [ ] Allow users to save custom connectors as templates
+- [ ] Template versioning and updates
+
+### Parameter Validation & Data Types
+- [ ] Add DataType field to CustomParameter (string, number, boolean, date, email, url)
+- [ ] Add ValidationPattern field (regex for validation)
+- [ ] Add MinValue/MaxValue for numeric parameters
+- [ ] Add AllowedValues for enum-type parameters
+- [ ] Implement frontend validation based on data type
+- [ ] Show validation errors in real-time
+- [ ] Add parameter help text/tooltips
+
+### Environment Variables & Secrets Management
+- [ ] Support ${ENV_VAR} placeholders in parameter values
+- [ ] Create EnvironmentVariable entity for global variables
+- [ ] Add environment selector (dev, staging, production)
+- [ ] Implement variable substitution in test connection
+- [ ] Secure storage for sensitive values (encryption at rest)
+- [ ] Mask sensitive parameters in UI (password fields)
+- [ ] Audit log for secret access
+
+### Parameter Organization & Grouping
+- [ ] Add ParameterGroup entity (name, description, order)
+- [ ] Add GroupId to CustomParameter
+- [ ] Implement collapsible parameter groups in UI
+- [ ] Support nested groups (parent-child relationships)
+- [ ] Drag-and-drop to reorder parameters/groups
+- [ ] Group-level visibility controls
+
+### Import/Export & Version Control
+- [ ] Export connector configuration to JSON
+- [ ] Export connector configuration to YAML
+- [ ] Import connector from JSON/YAML file
+- [ ] Validate imported configuration
+- [ ] Create ConnectorVersion entity for version history
+- [ ] Implement version comparison UI (diff view)
+- [ ] Rollback to previous version
+- [ ] Export/import bulk connectors (multiple at once)
+
+### Auto-Discovery from OpenAPI/Swagger
+- [ ] Add "Import from OpenAPI" button
+- [ ] Parse OpenAPI/Swagger JSON/YAML
+- [ ] Auto-extract endpoints, parameters, schemas
+- [ ] Auto-generate custom parameters from spec
+- [ ] Map OpenAPI security schemes to auth types
+- [ ] Preview imported configuration before saving
+- [ ] Support OpenAPI 3.0 and Swagger 2.0
+
+### Visual No-Code Parameter Builder
+- [ ] Create drag-and-drop parameter builder component
+- [ ] Visual parameter type selector (icons for header/query/body)
+- [ ] Inline parameter editing (click to edit)
+- [ ] Parameter dependency visualization (if X then Y)
+- [ ] Visual test builder (build request visually)
+- [ ] Code view toggle (switch between visual and JSON)
+- [ ] Parameter suggestions based on API type
+
+### Parameter Inheritance & Global Defaults
+- [ ] Create GlobalParameter entity for organization-wide defaults
+- [ ] Implement parameter inheritance (global → connector → override)
+- [ ] Add "Use Global Default" checkbox for parameters
+- [ ] Show inherited parameters with visual indicator
+- [ ] Override inherited parameters at connector level
+- [ ] Cascade updates when global defaults change
+- [ ] Inheritance conflict resolution UI
+
+### Role-Based Parameter Access Control
+- [ ] Add VisibilityLevel to CustomParameter (public, internal, admin-only)
+- [ ] Add EditPermission to CustomParameter (owner, admin, all)
+- [ ] Implement parameter-level RBAC checks
+- [ ] Hide sensitive parameters from non-admin users
+- [ ] Audit log for parameter access/modifications
+- [ ] Parameter approval workflow (request → approve → activate)
+
+### Scalability & Performance
+- [ ] Implement parameter caching (Redis)
+- [ ] Lazy loading for large parameter lists
+- [ ] Pagination for connectors with 100+ parameters
+- [ ] Bulk parameter operations (update multiple at once)
+- [ ] Parameter search/filter within connector
+- [ ] Index database for parameter queries
+- [ ] Optimize JSON serialization for large configs

@@ -51,6 +51,9 @@ public class UILConnector : BaseEntity
     public string? SampleResponse { get; private set; }
     public string? TestErrorMessage { get; private set; }
     
+    // ===== CUSTOM PARAMETERS =====
+    public List<CustomParameter> CustomParameters { get; private set; } = new();
+    
     // ===== LIFECYCLE =====
     public string Status { get; private set; } = "Draft"; // Draft, Testing, Active, Deprecated
     public bool IsActive { get; private set; }
@@ -255,10 +258,29 @@ public class UILConnector : BaseEntity
         SetUpdatedInfo(updatedBy);
     }
 
+    public void AddCustomParameter(CustomParameter parameter)
+    {
+        CustomParameters.Add(parameter);
+    }
+
+    public void RemoveCustomParameter(int parameterId)
+    {
+        var parameter = CustomParameters.FirstOrDefault(p => p.Id == parameterId);
+        if (parameter != null)
+        {
+            CustomParameters.Remove(parameter);
+        }
+    }
+
+    public void ClearCustomParameters()
+    {
+        CustomParameters.Clear();
+    }
+
     public void MarkAsActive(string updatedBy)
     {
-        if (CompletenessPercentage < 100)
-            throw new InvalidOperationException("Cannot activate connector with incomplete configuration");
+        if (CompletenessPercentage < 50)
+            throw new InvalidOperationException("Cannot activate connector with less than 50% completeness");
 
         if (!ConnectionTestPassed)
             throw new InvalidOperationException("Cannot activate connector without successful connection test");

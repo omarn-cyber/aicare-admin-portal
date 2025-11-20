@@ -258,7 +258,23 @@ public class UILConnectorService : IUILConnectorService
                 request.Content = new StringContent(testDto.TestPayload, System.Text.Encoding.UTF8, "application/json");
             }
 
-            // TODO: Add authentication headers based on connector.AuthType
+            // Add authentication headers based on connector.AuthType
+            if (!string.IsNullOrEmpty(connector.EncryptedCredentials))
+            {
+                switch (connector.AuthType.ToUpper())
+                {
+                    case "BEARER":
+                        request.Headers.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", connector.EncryptedCredentials);
+                        break;
+                    case "BASIC":
+                        request.Headers.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Basic", connector.EncryptedCredentials);
+                        break;
+                    case "APIKEY":
+                        // Assume API key goes in header as "X-API-Key"
+                        request.Headers.Add("X-API-Key", connector.EncryptedCredentials);
+                        break;
+                }
+            }
 
             // Set timeout
             _httpClient.Timeout = TimeSpan.FromSeconds(connector.TimeoutSeconds);
