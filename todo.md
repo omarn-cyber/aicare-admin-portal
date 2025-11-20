@@ -180,3 +180,23 @@
 - [ ] Add import history/audit log
 - [ ] Test with large files (1000+ rows)
 - [ ] Save checkpoint with all advanced features complete
+
+
+## Phase 17: Full-Stack Upgrade
+- [ ] Upgrade project to web-db-user template
+- [ ] Set up PostgreSQL database connection
+- [ ] Design database schema for all AI-Care entities
+- [ ] Create Drizzle ORM models (users, facilities, roles, API definitions, etc.)
+- [ ] Generate and run database migrations
+- [ ] Implement JWT-based authentication system
+- [ ] Create login/logout endpoints
+- [ ] Add authentication middleware
+- [ ] Build tRPC routers for all entities (users, facilities, roles, etc.)
+- [ ] Implement CRUD procedures for each entity
+- [ ] Add authorization checks (role-based access control)
+- [ ] Update frontend API client to use real tRPC endpoints
+- [ ] Replace mock data with real database queries
+- [ ] Test authentication flow (login, logout, protected routes)
+- [ ] Test all CRUD operations with database persistence
+- [ ] Seed database with initial data
+- [ ] Save checkpoint with full-stack implementation
