@@ -104,3 +104,43 @@ temp/
 *.db
 *.sqlite
 *.sqlite3
+
+# ============================================================================
+# .NET / C# / Backend (Added for AI-Care Platform)
+# ============================================================================
+
+# Build results
+backend-clean/[Dd]ebug/
+backend-clean/[Rr]elease/
+backend-clean/**/bin/
+backend-clean/**/obj/
+
+# NuGet Packages
+*.nupkg
+*.snupkg
+backend-clean/**/packages/*
+!backend-clean/**/packages/build/
+
+# Visual Studio
+.vs/
+*.suo
+*.user
+
+# Secrets (CRITICAL - Never commit!)
+appsettings.Production.json
+appsettings.Staging.json
+secrets.json
+*.key
+*.pem
+*.pfx
+
+# Database backups (store separately)
+backups/*.sql
+backups/*.bak
+*.dump
+
+# Keep these important files
+!scripts/seed-data.sql
+!scripts/*.sh
+!docs/*.md
+!AI-Care-Platform-Architecture-Snapshot.md
