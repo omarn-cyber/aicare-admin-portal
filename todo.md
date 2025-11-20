@@ -650,3 +650,10 @@
 - [ ] Add "Edit API" dialog
 - [ ] Add "Test Connection" functionality
 - [ ] Add real-time Swagger JSON fetching for Internal APIs tab
+
+
+## Phase 27: Tab Switching Fix
+- [x] Replace Radix UI Tabs with custom tab component
+- [x] Test Internal APIs tab displays correctly
+- [x] Test External APIs tab displays real backend data
+- [x] Verify tab switching works smoothly

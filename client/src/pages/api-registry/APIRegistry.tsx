@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { uilConnectorApi, UILConnector } from "@/lib/api-client";
 import { toast } from "sonner";
 import DashboardLayout from "@/components/DashboardLayout";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+// Tabs removed - using custom implementation
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -246,19 +246,33 @@ export default function APIRegistry() {
           </div>
         </div>
 
-        {/* Tabs */}
-        <Tabs defaultValue="internal" value={activeTab} onValueChange={setActiveTab}>
-          <TabsList className="grid w-full max-w-md grid-cols-2">
-            <TabsTrigger value="internal">
+        {/* Custom Tabs */}
+        <div className="space-y-4">
+          <div className="inline-flex h-9 items-center justify-center rounded-lg bg-muted p-1 text-muted-foreground">
+            <button
+              onClick={() => setActiveTab("internal")}
+              className={`inline-flex items-center justify-center whitespace-nowrap rounded-md px-3 py-1 text-sm font-medium ring-offset-background transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 ${
+                activeTab === "internal"
+                  ? "bg-background text-foreground shadow"
+                  : "hover:bg-background/50"
+              }`}
+            >
               Internal APIs ({filteredInternalAPIs.length})
-            </TabsTrigger>
-            <TabsTrigger value="external">
+            </button>
+            <button
+              onClick={() => setActiveTab("external")}
+              className={`inline-flex items-center justify-center whitespace-nowrap rounded-md px-3 py-1 text-sm font-medium ring-offset-background transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 ${
+                activeTab === "external"
+                  ? "bg-background text-foreground shadow"
+                  : "hover:bg-background/50"
+              }`}
+            >
               External APIs ({filteredExternalAPIs.length})
-            </TabsTrigger>
-          </TabsList>
+            </button>
+          </div>
 
           {/* Internal APIs Tab */}
-          <TabsContent value="internal" className="space-y-4">
+          {activeTab === "internal" && (
             <Card>
               <CardHeader>
                 <CardTitle>Internal Platform APIs</CardTitle>
@@ -313,10 +327,10 @@ export default function APIRegistry() {
                 </Table>
               </CardContent>
             </Card>
-          </TabsContent>
+          )}
 
           {/* External APIs Tab */}
-          <TabsContent value="external" className="space-y-4">
+          {activeTab === "external" && (
             <Card>
               <CardHeader>
                 <CardTitle>External API Connectors (UIL)</CardTitle>
@@ -410,8 +424,8 @@ export default function APIRegistry() {
                 </Table>
               </CardContent>
             </Card>
-          </TabsContent>
-        </Tabs>
+          )}
+        </div>
       </div>
     </DashboardLayout>
   );
