@@ -147,7 +147,8 @@ export default function Users() {
               <LoadingSkeleton rows={5} />
             ) : data.length === 0 ? (
               <EmptyState
-                icon={UsersIconLucide}             title="No users found"
+                icon={UsersIconLucide}
+                title="No users found"
                 description="Get started by creating your first user"
                 action={
                   <Button onClick={handleCreate}>

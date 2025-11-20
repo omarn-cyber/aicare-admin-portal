@@ -212,7 +212,7 @@ export default function WorkflowAssignments() {
             <Button variant="outline" onClick={() => setDialogOpen(false)}>
               Cancel
             </Button>
-            <Button onClick={handleSubmit} disabled={!formData.name.trim()}>
+            <Button onClick={handleSubmit}>
               {editingWorkflowAssignment ? "Update" : "Create"}
             </Button>
           </DialogFooter>
