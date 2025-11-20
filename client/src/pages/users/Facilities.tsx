@@ -9,6 +9,11 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { Switch } from "@/components/ui/switch";
+import ConfirmDialog from "@/components/ConfirmDialog";
 import {
   Table,
   TableBody,
@@ -17,30 +22,24 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
 import { useEffect, useState } from "react";
 import { api } from "@/lib/api";
 import { Plus, Pencil, Trash2, Building2 } from "lucide-react";
 import { toast } from "sonner";
-import ConfirmDialog from "@/components/ConfirmDialog";
 import LoadingSkeleton from "@/components/LoadingSkeleton";
 import EmptyState from "@/components/EmptyState";
-import SearchFilter from "@/components/SearchFilter";
 import { Badge } from "@/components/ui/badge";
-import { Switch } from "@/components/ui/switch";
 
 interface Facility {
   facilityId: number;
   name: string;
-  address?: string;
-  contactInfo?: string;
+  location: string;
+  contactEmail: string;
   isActive: boolean;
 }
 
 export default function Facilities() {
-  const [facilities, setFacilities] = useState<Facility[]>([]);
+  const [data, setData] = useState<Facility[]>([]);
   const [loading, setLoading] = useState(true);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
@@ -48,19 +47,19 @@ export default function Facilities() {
   const [deletingFacility, setDeletingFacility] = useState<Facility | null>(null);
   const [formData, setFormData] = useState({
     name: "",
-    address: "",
-    contactInfo: "",
-    isActive: true,
+    location: "",
+    contactEmail: "",
+    isActive: true
   });
 
   useEffect(() => {
-    loadFacilities();
+    loadData();
   }, []);
 
-  const loadFacilities = async () => {
+  const loadData = async () => {
     try {
       const response = await api.facilities.getAll();
-      setFacilities(response.data);
+      setData(response.data);
     } catch (error) {
       console.error("Failed to load facilities:", error);
       toast.error("Failed to load facilities");
@@ -69,26 +68,30 @@ export default function Facilities() {
     }
   };
 
-  
   const handleCreate = () => {
     setEditingFacility(null);
-    setFormData({ name: "", address: "", contactInfo: "", isActive: true });
-    setDialogOpen(true);
-  };
-
-  const handleEdit = (facility: Facility) => {
-    setEditingFacility(facility);
     setFormData({
-      name: facility.name,
-      address: facility.address || "",
-      contactInfo: facility.contactInfo || "",
-      isActive: facility.isActive,
+    name: "",
+    location: "",
+    contactEmail: "",
+    isActive: true
     });
     setDialogOpen(true);
   };
 
-  const handleDelete = (facility: Facility) => {
-    setDeletingFacility(facility);
+  const handleEdit = (item: Facility) => {
+    setEditingFacility(item);
+    setFormData({
+      name: item.name || "",
+      location: item.location || "",
+      contactEmail: item.contactEmail || "",
+      isActive: item.isActive
+    });
+    setDialogOpen(true);
+  };
+
+  const handleDelete = (item: Facility) => {
+    setDeletingFacility(item);
     setDeleteDialogOpen(true);
   };
 
@@ -102,7 +105,7 @@ export default function Facilities() {
         toast.success("Facility created successfully");
       }
       setDialogOpen(false);
-      loadFacilities();
+      loadData();
     } catch (error) {
       console.error("Error saving facility:", error);
       toast.error("Failed to save facility");
@@ -115,7 +118,7 @@ export default function Facilities() {
       await api.facilities.delete(deletingFacility.facilityId);
       toast.success("Facility deleted successfully");
       setDeleteDialogOpen(false);
-      loadFacilities();
+      loadData();
     } catch (error) {
       console.error("Error deleting facility:", error);
       toast.error("Failed to delete facility");
@@ -142,7 +145,7 @@ export default function Facilities() {
           <CardContent className="p-6">
             {loading ? (
               <LoadingSkeleton rows={5} />
-            ) : facilities.length === 0 ? (
+            ) : data.length === 0 ? (
               <EmptyState
                 icon={Building2}
                 title="No facilities found"
@@ -159,39 +162,35 @@ export default function Facilities() {
                 <TableHeader>
                   <TableRow>
                     <TableHead>Name</TableHead>
-                    <TableHead>Address</TableHead>
-                    <TableHead>Contact Info</TableHead>
-                    <TableHead>Status</TableHead>
+                    <TableHead>Location</TableHead>
+                    <TableHead>Contact Email</TableHead>
+                    <TableHead>Is Active</TableHead>
                     <TableHead className="text-right">Actions</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {facilities.map((facility) => (
-                    <TableRow key={facility.facilityId}>
-                      <TableCell className="font-medium">{facility.name}</TableCell>
-                      <TableCell className="text-muted-foreground">
-                        {facility.address || "—"}
-                      </TableCell>
-                      <TableCell className="text-muted-foreground">
-                        {facility.contactInfo || "—"}
-                      </TableCell>
+                  {data.map((item) => (
+                    <TableRow key={item.facilityId}>
+                      <TableCell className="font-medium">{item.name || "—"}</TableCell>
+                      <TableCell className="text-muted-foreground">{item.location || "—"}</TableCell>
+                      <TableCell className="text-muted-foreground">{item.contactEmail || "—"}</TableCell>
                       <TableCell>
-                        <Badge variant={facility.isActive ? "default" : "secondary"}>
-                          {facility.isActive ? "Active" : "Inactive"}
+                        <Badge variant={item.isActive ? "default" : "secondary"}>
+                          {item.isActive ? "Active" : "Inactive"}
                         </Badge>
                       </TableCell>
                       <TableCell className="text-right">
                         <Button
                           variant="ghost"
                           size="sm"
-                          onClick={() => handleEdit(facility)}
+                          onClick={() => handleEdit(item)}
                         >
                           <Pencil className="h-4 w-4" />
                         </Button>
                         <Button
                           variant="ghost"
                           size="sm"
-                          onClick={() => handleDelete(facility)}
+                          onClick={() => handleDelete(item)}
                         >
                           <Trash2 className="h-4 w-4" />
                         </Button>
@@ -222,39 +221,37 @@ export default function Facilities() {
               <Label htmlFor="name">Name *</Label>
               <Input
                 id="name"
+                type="text"
                 value={formData.name}
                 onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                placeholder="Enter facility name"
+                placeholder="Enter name"
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="address">Address</Label>
-              <Textarea
-                id="address"
-                value={formData.address}
-                onChange={(e) => setFormData({ ...formData, address: e.target.value })}
-                placeholder="Enter facility address"
-                rows={3}
-              />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="contactInfo">Contact Info</Label>
+              <Label htmlFor="location">Location</Label>
               <Input
-                id="contactInfo"
-                value={formData.contactInfo}
-                onChange={(e) =>
-                  setFormData({ ...formData, contactInfo: e.target.value })
-                }
-                placeholder="Phone, email, etc."
+                id="location"
+                type="text"
+                value={formData.location}
+                onChange={(e) => setFormData({ ...formData, location: e.target.value })}
+                placeholder="Enter location"
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="contactEmail">Contact Email</Label>
+              <Input
+                id="contactEmail"
+                type="email"
+                value={formData.contactEmail}
+                onChange={(e) => setFormData({ ...formData, contactEmail: e.target.value })}
+                placeholder="Enter contact email"
               />
             </div>
             <div className="flex items-center space-x-2">
               <Switch
                 id="isActive"
                 checked={formData.isActive}
-                onCheckedChange={(checked) =>
-                  setFormData({ ...formData, isActive: checked })
-                }
+                onCheckedChange={(checked) => setFormData({ ...formData, isActive: checked })}
               />
               <Label htmlFor="isActive">Active</Label>
             </div>
@@ -274,7 +271,7 @@ export default function Facilities() {
         open={deleteDialogOpen}
         onOpenChange={setDeleteDialogOpen}
         title="Delete Facility"
-        description={`Are you sure you want to delete "${deletingFacility?.name}"? This action cannot be undone.`}
+        description={`Are you sure you want to delete this facility? This action cannot be undone.`}
         onConfirm={confirmDelete}
         confirmText="Delete"
         variant="destructive"

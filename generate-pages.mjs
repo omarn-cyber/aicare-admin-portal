@@ -3,6 +3,38 @@ import path from 'path';
 
 const pages = [
   {
+    name: 'Facilities',
+    path: 'client/src/pages/users/Facilities.tsx',
+    entity: 'Facility',
+    entityPlural: 'facilities',
+    icon: 'Building2',
+    idField: 'facilityId',
+    apiEndpoint: 'facilities',
+    fields: [
+      { name: 'name', label: 'Name', type: 'text', required: true },
+      { name: 'location', label: 'Location', type: 'text', required: false },
+      { name: 'contactEmail', label: 'Contact Email', type: 'email', required: false },
+      { name: 'isActive', label: 'Active', type: 'switch', required: false }
+    ],
+    tableColumns: ['name', 'location', 'contactEmail', 'isActive'],
+    description: 'Manage healthcare facilities in the system'
+  },
+  {
+    name: 'Roles',
+    path: 'client/src/pages/users/Roles.tsx',
+    entity: 'Role',
+    entityPlural: 'roles',
+    icon: 'Shield',
+    idField: 'roleId',
+    apiEndpoint: 'roles',
+    fields: [
+      { name: 'name', label: 'Name', type: 'text', required: true },
+      { name: 'description', label: 'Description', type: 'textarea', required: false }
+    ],
+    tableColumns: ['name', 'description'],
+    description: 'Manage user roles and permissions'
+  },
+  {
     name: 'Users',
     path: 'client/src/pages/users/Users.tsx',
     entity: 'User',

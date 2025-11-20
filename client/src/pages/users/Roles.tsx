@@ -9,6 +9,11 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { Switch } from "@/components/ui/switch";
+import ConfirmDialog from "@/components/ConfirmDialog";
 import {
   Table,
   TableBody,
@@ -17,44 +22,40 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
 import { useEffect, useState } from "react";
 import { api } from "@/lib/api";
 import { Plus, Pencil, Trash2, Shield } from "lucide-react";
 import { toast } from "sonner";
-import ConfirmDialog from "@/components/ConfirmDialog";
 import LoadingSkeleton from "@/components/LoadingSkeleton";
 import EmptyState from "@/components/EmptyState";
-import SearchFilter from "@/components/SearchFilter";
+import { Badge } from "@/components/ui/badge";
 
 interface Role {
   roleId: number;
-  roleName: string;
-  description?: string;
+  name: string;
+  description: string;
 }
 
 export default function Roles() {
-  const [roles, setRoles] = useState<Role[]>([]);
+  const [data, setData] = useState<Role[]>([]);
   const [loading, setLoading] = useState(true);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [editingRole, setEditingRole] = useState<Role | null>(null);
   const [deletingRole, setDeletingRole] = useState<Role | null>(null);
   const [formData, setFormData] = useState({
-    roleName: "",
-    description: "",
+    name: "",
+    description: ""
   });
 
   useEffect(() => {
-    loadRoles();
+    loadData();
   }, []);
 
-  const loadRoles = async () => {
+  const loadData = async () => {
     try {
       const response = await api.roles.getAll();
-      setRoles(response.data);
+      setData(response.data);
     } catch (error) {
       console.error("Failed to load roles:", error);
       toast.error("Failed to load roles");
@@ -63,24 +64,26 @@ export default function Roles() {
     }
   };
 
-  
   const handleCreate = () => {
     setEditingRole(null);
-    setFormData({ roleName: "", description: "" });
-    setDialogOpen(true);
-  };
-
-  const handleEdit = (role: Role) => {
-    setEditingRole(role);
     setFormData({
-      roleName: role.roleName,
-      description: role.description || "",
+    name: "",
+    description: ""
     });
     setDialogOpen(true);
   };
 
-  const handleDelete = (role: Role) => {
-    setDeletingRole(role);
+  const handleEdit = (item: Role) => {
+    setEditingRole(item);
+    setFormData({
+      name: item.name || "",
+      description: item.description || ""
+    });
+    setDialogOpen(true);
+  };
+
+  const handleDelete = (item: Role) => {
+    setDeletingRole(item);
     setDeleteDialogOpen(true);
   };
 
@@ -94,7 +97,7 @@ export default function Roles() {
         toast.success("Role created successfully");
       }
       setDialogOpen(false);
-      loadRoles();
+      loadData();
     } catch (error) {
       console.error("Error saving role:", error);
       toast.error("Failed to save role");
@@ -107,7 +110,7 @@ export default function Roles() {
       await api.roles.delete(deletingRole.roleId);
       toast.success("Role deleted successfully");
       setDeleteDialogOpen(false);
-      loadRoles();
+      loadData();
     } catch (error) {
       console.error("Error deleting role:", error);
       toast.error("Failed to delete role");
@@ -134,7 +137,7 @@ export default function Roles() {
           <CardContent className="p-6">
             {loading ? (
               <LoadingSkeleton rows={5} />
-            ) : roles.length === 0 ? (
+            ) : data.length === 0 ? (
               <EmptyState
                 icon={Shield}
                 title="No roles found"
@@ -150,30 +153,28 @@ export default function Roles() {
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead>Role Name</TableHead>
+                    <TableHead>Name</TableHead>
                     <TableHead>Description</TableHead>
                     <TableHead className="text-right">Actions</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {roles.map((role) => (
-                    <TableRow key={role.roleId}>
-                      <TableCell className="font-medium">{role.roleName}</TableCell>
-                      <TableCell className="text-muted-foreground">
-                        {role.description || "—"}
-                      </TableCell>
+                  {data.map((item) => (
+                    <TableRow key={item.roleId}>
+                      <TableCell className="font-medium">{item.name || "—"}</TableCell>
+                      <TableCell className="text-muted-foreground">{item.description || "—"}</TableCell>
                       <TableCell className="text-right">
                         <Button
                           variant="ghost"
                           size="sm"
-                          onClick={() => handleEdit(role)}
+                          onClick={() => handleEdit(item)}
                         >
                           <Pencil className="h-4 w-4" />
                         </Button>
                         <Button
                           variant="ghost"
                           size="sm"
-                          onClick={() => handleDelete(role)}
+                          onClick={() => handleDelete(item)}
                         >
                           <Trash2 className="h-4 w-4" />
                         </Button>
@@ -201,12 +202,13 @@ export default function Roles() {
           </DialogHeader>
           <div className="space-y-4 py-4">
             <div className="space-y-2">
-              <Label htmlFor="roleName">Role Name *</Label>
+              <Label htmlFor="name">Name *</Label>
               <Input
-                id="roleName"
-                value={formData.roleName}
-                onChange={(e) => setFormData({ ...formData, roleName: e.target.value })}
-                placeholder="Enter role name"
+                id="name"
+                type="text"
+                value={formData.name}
+                onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                placeholder="Enter name"
               />
             </div>
             <div className="space-y-2">
@@ -215,7 +217,7 @@ export default function Roles() {
                 id="description"
                 value={formData.description}
                 onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-                placeholder="Enter role description"
+                placeholder="Enter description"
                 rows={3}
               />
             </div>
@@ -224,7 +226,7 @@ export default function Roles() {
             <Button variant="outline" onClick={() => setDialogOpen(false)}>
               Cancel
             </Button>
-            <Button onClick={handleSubmit} disabled={!formData.roleName.trim()}>
+            <Button onClick={handleSubmit} disabled={!formData.name.trim()}>
               {editingRole ? "Update" : "Create"}
             </Button>
           </DialogFooter>
@@ -235,7 +237,7 @@ export default function Roles() {
         open={deleteDialogOpen}
         onOpenChange={setDeleteDialogOpen}
         title="Delete Role"
-        description={`Are you sure you want to delete "${deletingRole?.roleName}"? This action cannot be undone.`}
+        description={`Are you sure you want to delete this role? This action cannot be undone.`}
         onConfirm={confirmDelete}
         confirmText="Delete"
         variant="destructive"

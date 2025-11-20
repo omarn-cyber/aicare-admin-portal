@@ -19,7 +19,6 @@ import EmptyState from "@/components/EmptyState";
 import { Badge } from "@/components/ui/badge";
 
 interface AuditLog {
-  auditId: string;
   userId: string;
   actionType: string;
   entityType: string;
@@ -28,6 +27,8 @@ interface AuditLog {
   status: string;
   oldValue?: string;
   newValue?: string;
+  auditId: string;
+
 }
 
 export default function AuditLogs() {

@@ -24,7 +24,7 @@ import {
 } from "@/components/ui/table";
 import { useEffect, useState } from "react";
 import { api } from "@/lib/api";
-import { Plus, Pencil, Trash2, Users as UsersIconLucide } from "lucide-react";
+import { Plus, Pencil, Trash2, Users as UsersIcon } from "lucide-react";
 import { toast } from "sonner";
 import LoadingSkeleton from "@/components/LoadingSkeleton";
 import EmptyState from "@/components/EmptyState";
@@ -147,7 +147,7 @@ export default function Users() {
               <LoadingSkeleton rows={5} />
             ) : data.length === 0 ? (
               <EmptyState
-                icon={UsersIconLucide}
+                icon={UsersIcon}
                 title="No users found"
                 description="Get started by creating your first user"
                 action={
