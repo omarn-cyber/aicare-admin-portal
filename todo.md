@@ -333,3 +333,59 @@
 - [ ] Test token refresh flow
 - [ ] Verify password is hashed in database (not plaintext)
 - [ ] Save checkpoint with complete authentication system
+
+
+## Phase 20: User & Role CRUD Implementation
+
+### DTOs and Validators
+- [ ] Create UserDto (id, username, email, firstName, lastName, fullName, isActive, createdAt)
+- [ ] Create CreateUserDto (username, email, password, firstName, lastName)
+- [ ] Create UpdateUserDto (email, firstName, lastName, isActive)
+- [ ] Create RoleDto (id, name, description, permissions, isActive)
+- [ ] Create CreateRoleDto (name, description, permissions)
+- [ ] Create UpdateRoleDto (name, description, permissions, isActive)
+- [ ] Add FluentValidation validators for User DTOs
+- [ ] Add FluentValidation validators for Role DTOs
+
+### Services
+- [ ] Create IUserService interface with CRUD methods
+- [ ] Implement UserService with GetAll, GetById, Create, Update, Delete, Activate, Deactivate
+- [ ] Create IRoleService interface with CRUD methods
+- [ ] Implement RoleService with GetAll, GetById, Create, Update, Delete
+- [ ] Add AutoMapper profiles for User and Role entities
+- [ ] Register services in DependencyInjection
+
+### API Controllers
+- [ ] Create UsersController with GET /api/users endpoint
+- [ ] Add GET /api/users/{id} endpoint
+- [ ] Add POST /api/users endpoint (create user)
+- [ ] Add PUT /api/users/{id} endpoint (update user)
+- [ ] Add DELETE /api/users/{id} endpoint (soft delete)
+- [ ] Add POST /api/users/{id}/activate endpoint
+- [ ] Add POST /api/users/{id}/deactivate endpoint
+- [ ] Create RolesController with GET /api/roles endpoint
+- [ ] Add GET /api/roles/{id} endpoint
+- [ ] Add POST /api/roles endpoint (create role)
+- [ ] Add PUT /api/roles/{id} endpoint (update role)
+- [ ] Add DELETE /api/roles/{id} endpoint (soft delete)
+
+### Frontend Integration
+- [ ] Update Users page to use real API (api.users.getAll())
+- [ ] Update Users page Create form to call api.users.create()
+- [ ] Update Users page Edit form to call api.users.update()
+- [ ] Update Users page Delete to call api.users.delete()
+- [ ] Update Roles page to use real API (api.roles.getAll())
+- [ ] Update Roles page Create form to call api.roles.create()
+- [ ] Update Roles page Edit form to call api.roles.update()
+- [ ] Update Roles page Delete to call api.roles.delete()
+
+### Testing
+- [ ] Test user creation with validation
+- [ ] Test user update
+- [ ] Test user soft delete
+- [ ] Test user activate/deactivate
+- [ ] Test role creation
+- [ ] Test role update
+- [ ] Test role delete
+- [ ] Test frontend CRUD operations end-to-end
+- [ ] Save checkpoint with User/Role CRUD complete

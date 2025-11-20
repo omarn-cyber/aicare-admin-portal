@@ -50,11 +50,15 @@ import {
 } from "@/components/ui/select";
 
 interface User {
-  userId: number;
+  id: number;
   username: string;
   email: string;
+  firstName: string;
+  lastName: string;
   fullName: string;
   isActive: boolean;
+  createdAt: string;
+  updatedAt?: string;
 }
 
 export default function Users() {
@@ -81,7 +85,7 @@ export default function Users() {
   // Bulk selection
   const bulkSelect = useBulkSelect({
     data: pagination.paginatedData,
-    getItemId: (item) => item.userId,
+    getItemId: (item) => item.id,
   });
   
   // CSV Export (export sorted data)
@@ -89,7 +93,7 @@ export default function Users() {
     data: sorting.sortedData,
     filename: 'users',
     columns: [
-      { key: 'userId', header: 'User ID' },
+      { key: 'id', header: 'User ID' },
       { key: 'username', header: 'Username' },
       { key: 'email', header: 'Email' },
       { key: 'fullName', header: 'Full Name' },
@@ -108,7 +112,9 @@ export default function Users() {
   const [formData, setFormData] = useState({
     username: "",
     email: "",
-    fullName: "",
+    firstName: "",
+    lastName: "",
+    password: "",
     isActive: true
   });
 
@@ -133,7 +139,9 @@ export default function Users() {
     setFormData({
     username: "",
     email: "",
-    fullName: "",
+    firstName: "",
+    lastName: "",
+    password: "",
     isActive: true
     });
     setDialogOpen(true);
@@ -144,7 +152,9 @@ export default function Users() {
     setFormData({
       username: item.username || "",
       email: item.email || "",
-      fullName: item.fullName || "",
+      firstName: item.firstName || "",
+      lastName: item.lastName || "",
+      password: "", // Don't send password on edit
       isActive: item.isActive
     });
     setDialogOpen(true);
@@ -158,7 +168,7 @@ export default function Users() {
   const handleSubmit = async () => {
     try {
       if (editingUser) {
-        await api.users.update(editingUser.userId, formData);
+        await api.users.update(editingUser.id, formData);
         toast.success("User updated successfully");
       } else {
         await api.users.create(formData);
@@ -175,7 +185,7 @@ export default function Users() {
   const confirmDelete = async () => {
     if (!deletingUser) return;
     try {
-      await api.users.delete(deletingUser.userId);
+      await api.users.delete(deletingUser.id);
       toast.success("User deleted successfully");
       setDeleteDialogOpen(false);
       loadData();
@@ -188,7 +198,7 @@ export default function Users() {
   const handleBulkDelete = async () => {
     try {
       await Promise.all(
-        bulkSelect.selectedItems.map((item) => api.users.delete(item.userId))
+        bulkSelect.selectedItems.map((item) => api.users.delete(item.id))
       );
       toast.success(`${bulkSelect.selectedCount} users deleted successfully`);
       setBulkDeleteDialogOpen(false);
@@ -204,7 +214,7 @@ export default function Users() {
     try {
       await Promise.all(
         bulkSelect.selectedItems.map((item) =>
-          api.users.update(item.userId, { ...item, isActive: true })
+          api.users.update(item.id, { ...item, isActive: true })
         )
       );
       toast.success(`${bulkSelect.selectedCount} users activated successfully`);
@@ -244,7 +254,7 @@ export default function Users() {
     try {
       await Promise.all(
         bulkSelect.selectedItems.map((item) =>
-          api.users.update(item.userId, { ...item, isActive: false })
+          api.users.update(item.id, { ...item, isActive: false })
         )
       );
       toast.success(`${bulkSelect.selectedCount} users deactivated successfully`);
@@ -368,11 +378,11 @@ export default function Users() {
                 </TableHeader>
                 <TableBody>
                   {pagination.paginatedData.map((item) => (
-                    <TableRow key={item.userId}>
+                    <TableRow key={item.id}>
                       <TableCell>
                         <Checkbox
-                          checked={bulkSelect.isSelected(item.userId)}
-                          onCheckedChange={() => bulkSelect.toggleSelect(item.userId)}
+                          checked={bulkSelect.isSelected(item.id)}
+                          onCheckedChange={() => bulkSelect.toggleSelect(item.id)}
                           aria-label={`Select ${item.username}`}
                         />
                       </TableCell>
@@ -457,15 +467,37 @@ export default function Users() {
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="fullName">Full Name *</Label>
+              <Label htmlFor="firstName">First Name *</Label>
               <Input
-                id="fullName"
+                id="firstName"
                 type="text"
-                value={formData.fullName}
-                onChange={(e) => setFormData({ ...formData, fullName: e.target.value })}
-                placeholder="Enter full name"
+                value={formData.firstName}
+                onChange={(e) => setFormData({ ...formData, firstName: e.target.value })}
+                placeholder="Enter first name"
               />
             </div>
+            <div className="space-y-2">
+              <Label htmlFor="lastName">Last Name *</Label>
+              <Input
+                id="lastName"
+                type="text"
+                value={formData.lastName}
+                onChange={(e) => setFormData({ ...formData, lastName: e.target.value })}
+                placeholder="Enter last name"
+              />
+            </div>
+            {!editingUser && (
+              <div className="space-y-2">
+                <Label htmlFor="password">Password *</Label>
+                <Input
+                  id="password"
+                  type="password"
+                  value={formData.password}
+                  onChange={(e) => setFormData({ ...formData, password: e.target.value })}
+                  placeholder="Enter password"
+                />
+              </div>
+            )}
             <div className="flex items-center space-x-2">
               <Switch
                 id="isActive"
@@ -542,12 +574,12 @@ export default function Users() {
           </DialogHeader>
           <BatchImport
             entityType="User"
-            requiredFields={["username", "email", "fullName"]}
+            requiredFields={["username", "email", "firstName", "lastName", "password"]}
             optionalFields={["isActive"]}
             onImport={handleBatchImport}
             sampleData={[
-              { username: "john.doe", email: "john@example.com", fullName: "John Doe", isActive: true },
-              { username: "jane.smith", email: "jane@example.com", fullName: "Jane Smith", isActive: true },
+              { username: "john.doe", email: "john@example.com", firstName: "John", lastName: "Doe", password: "Password123", isActive: true },
+              { username: "jane.smith", email: "jane@example.com", firstName: "Jane", lastName: "Smith", password: "Password123", isActive: true },
             ]}
           />
         </DialogContent>

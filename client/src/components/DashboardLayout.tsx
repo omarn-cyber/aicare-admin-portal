@@ -61,7 +61,7 @@ const navigation: NavItem[] = [
   },
   {
     title: "User Management",
-    href: "/users",
+    href: "/users/list",
     icon: Users,
     children: [
       { title: "Users", href: "/users/list", icon: Users },

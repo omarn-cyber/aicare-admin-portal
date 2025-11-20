@@ -30,7 +30,7 @@ public class RoleConfiguration : IEntityTypeConfiguration<Role>
             .IsRequired();
 
         builder.Property(r => r.UpdatedAt)
-            .IsRequired();
+            .IsRequired(false);
 
         builder.Property(r => r.CreatedBy)
             .HasMaxLength(100);

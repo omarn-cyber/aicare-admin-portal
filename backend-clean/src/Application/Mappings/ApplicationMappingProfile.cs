@@ -1,5 +1,7 @@
 using AutoMapper;
 using AICare.Application.DTOs.Facilities;
+using AICare.Application.DTOs.Users;
+using AICare.Application.DTOs.Roles;
 using AICare.Domain.Entities;
 
 namespace AICare.Application.Mappings;
@@ -14,5 +16,15 @@ public class ApplicationMappingProfile : Profile
 
         CreateMap<CreateFacilityDto, Facility>();
         CreateMap<UpdateFacilityDto, Facility>();
+
+        // User mappings
+        CreateMap<User, UserDto>();
+        CreateMap<CreateUserDto, User>();
+        CreateMap<UpdateUserDto, User>();
+
+        // Role mappings
+        CreateMap<Role, RoleDto>();
+        CreateMap<CreateRoleDto, Role>();
+        CreateMap<UpdateRoleDto, Role>();
     }
 }
