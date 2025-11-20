@@ -24,6 +24,12 @@ public abstract class BaseEntity
         UpdatedBy = deletedBy;
     }
 
+    protected void SetCreatedInfo(string createdBy)
+    {
+        CreatedBy = createdBy;
+        CreatedAt = DateTime.UtcNow;
+    }
+
     protected void SetUpdatedInfo(string updatedBy)
     {
         UpdatedAt = DateTime.UtcNow;

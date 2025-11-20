@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("AICare.Domain")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+d9efbf34cbb738835073cae6e7d8d4c2a3e0e79a")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+455314d4931037d61b65af815785820ee28ac421")]
 [assembly: System.Reflection.AssemblyProductAttribute("AICare.Domain")]
 [assembly: System.Reflection.AssemblyTitleAttribute("AICare.Domain")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

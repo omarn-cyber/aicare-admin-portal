@@ -107,6 +107,25 @@ public class UILConnectorService : IUILConnectorService
         await _unitOfWork.UILConnectors.AddAsync(connector);
         await _unitOfWork.SaveChangesAsync();
 
+        // Add custom parameters after connector is saved (so we have the ID)
+        if (dto.CustomParameters != null && dto.CustomParameters.Any())
+        {
+            foreach (var paramDto in dto.CustomParameters)
+            {
+                var parameter = CustomParameter.Create(
+                    connector.Id,
+                    paramDto.Name,
+                    paramDto.Value,
+                    paramDto.Location,
+                    paramDto.Required,
+                    paramDto.Description,
+                    createdBy
+                );
+                connector.AddCustomParameter(parameter);
+            }
+            await _unitOfWork.SaveChangesAsync();
+        }
+
         return _mapper.Map<UILConnectorDto>(connector);
     }
 
@@ -178,6 +197,27 @@ public class UILConnectorService : IUILConnectorService
             {
                 var endpoint = _mapper.Map<APIEndpoint>(endpointDto);
                 connector.AddEndpoint(endpoint, updatedBy);
+            }
+        }
+
+        // Update custom parameters if provided
+        if (dto.CustomParameters != null)
+        {
+            // Clear existing parameters and add new ones
+            connector.ClearCustomParameters();
+            
+            foreach (var paramDto in dto.CustomParameters)
+            {
+                var parameter = CustomParameter.Create(
+                    connector.Id,
+                    paramDto.Name,
+                    paramDto.Value,
+                    paramDto.Location,
+                    paramDto.Required,
+                    paramDto.Description,
+                    updatedBy
+                );
+                connector.AddCustomParameter(parameter);
             }
         }
 

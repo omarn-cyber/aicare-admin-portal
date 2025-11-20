@@ -19,6 +19,7 @@ public class ApplicationDbContext : DbContext
     public DbSet<Prompt> Prompts => Set<Prompt>();
     public DbSet<Workflow> Workflows => Set<Workflow>();
     public DbSet<UILConnector> UILConnectors => Set<UILConnector>();
+    public DbSet<CustomParameter> CustomParameters => Set<CustomParameter>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -37,5 +38,6 @@ public class ApplicationDbContext : DbContext
         modelBuilder.Entity<Prompt>().HasQueryFilter(e => !e.IsDeleted);
         modelBuilder.Entity<Workflow>().HasQueryFilter(e => !e.IsDeleted);
         modelBuilder.Entity<UILConnector>().HasQueryFilter(e => !e.IsDeleted);
+        modelBuilder.Entity<CustomParameter>().HasQueryFilter(e => !e.IsDeleted);
     }
 }

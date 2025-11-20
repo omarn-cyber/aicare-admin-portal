@@ -711,9 +711,9 @@
 - [x] Create CustomParameterDto (name, value, location, required, description)
 - [x] Update CreateUILConnectorDto to accept List<CustomParameterDto>
 - [x] Update UpdateUILConnectorDto to accept List<CustomParameterDto>
-- [ ] Create database migration for CustomParameters table
-- [ ] Apply migration to database
-- [ ] Update UILConnectorService to save/update custom parameters
+- [x] Create database migration for CustomParameters table
+- [x] Apply migration to database
+- [x] Update UILConnectorService to save/update custom parameters
 - [ ] Update TestConnectionAsync to use custom parameters (headers, query, body)
 
 ### Frontend - Dynamic Parameter Builder UI
@@ -833,3 +833,14 @@
 - [ ] Parameter search/filter within connector
 - [ ] Index database for parameter queries
 - [ ] Optimize JSON serialization for large configs
+
+
+## Phase 24: Bug Fixes
+
+### Dashboard API 404 Error
+- [x] Identify which API endpoint is returning 404 in loadDashboardData
+- [x] Verify backend API is running and accessible
+- [x] Check if dashboard endpoints exist in backend controllers
+- [x] Fix missing endpoints or update frontend to handle missing data gracefully
+- [x] Created DashboardController with stub endpoints (overview, workflow-executions, llm-usage, recent-activity)
+- [x] Fixed CustomParameter build error (added SetCreatedInfo to BaseEntity)
