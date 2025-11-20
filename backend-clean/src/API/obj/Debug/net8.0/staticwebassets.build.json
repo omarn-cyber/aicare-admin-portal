@@ -1,0 +1,11 @@
+{
+  "Version": 1,
+  "Hash": "AQZFZhuBAcZd7tWtl6k4hj/+UYaNr+glCMamYMGYFBg=",
+  "Source": "AICare.API",
+  "BasePath": "_content/AICare.API",
+  "Mode": "Default",
+  "ManifestType": "Build",
+  "ReferencedProjectsConfiguration": [],
+  "DiscoveryPatterns": [],
+  "Assets": []
+}

@@ -1,5 +1,0 @@
-/home/ubuntu/aicare-admin-portal/backend/src/AICare.Application/obj/Release/net8.0/AICare.Application.csproj.AssemblyReference.cache
-/home/ubuntu/aicare-admin-portal/backend/src/AICare.Application/obj/Release/net8.0/AICare.Application.GeneratedMSBuildEditorConfig.editorconfig
-/home/ubuntu/aicare-admin-portal/backend/src/AICare.Application/obj/Release/net8.0/AICare.Application.AssemblyInfoInputs.cache
-/home/ubuntu/aicare-admin-portal/backend/src/AICare.Application/obj/Release/net8.0/AICare.Application.AssemblyInfo.cs
-/home/ubuntu/aicare-admin-portal/backend/src/AICare.Application/obj/Release/net8.0/AICare.Application.csproj.CoreCompileInputs.cache

@@ -1,0 +1,16 @@
+using AICare.Domain.Entities;
+
+namespace AICare.Domain.Interfaces;
+
+public interface IUnitOfWork : IDisposable
+{
+    IRepository<Facility> Facilities { get; }
+    IRepository<User> Users { get; }
+    IRepository<Role> Roles { get; }
+    IRepository<UserRoleAssignment> UserRoleAssignments { get; }
+
+    Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
+    Task BeginTransactionAsync(CancellationToken cancellationToken = default);
+    Task CommitTransactionAsync(CancellationToken cancellationToken = default);
+    Task RollbackTransactionAsync(CancellationToken cancellationToken = default);
+}

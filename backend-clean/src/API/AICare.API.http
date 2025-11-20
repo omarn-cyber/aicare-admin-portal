@@ -1,0 +1,6 @@
+@AICare.API_HostAddress = http://localhost:5148
+
+GET {{AICare.API_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
