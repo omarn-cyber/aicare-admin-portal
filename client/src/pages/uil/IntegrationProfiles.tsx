@@ -1,12 +1,265 @@
 import DashboardLayout from "@/components/DashboardLayout";
+import { Card, CardContent } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { Switch } from "@/components/ui/switch";
+import ConfirmDialog from "@/components/ConfirmDialog";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import { useEffect, useState } from "react";
+import { api } from "@/lib/api";
+import { Plus, Pencil, Trash2, Link } from "lucide-react";
+import { toast } from "sonner";
+import LoadingSkeleton from "@/components/LoadingSkeleton";
+import EmptyState from "@/components/EmptyState";
+import { Badge } from "@/components/ui/badge";
+
+interface IntegrationProfile {
+  profileId: string;
+  actionType: string;
+  dataType: string;
+  isActive: boolean;
+}
 
 export default function IntegrationProfiles() {
+  const [data, setData] = useState<IntegrationProfile[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [dialogOpen, setDialogOpen] = useState(false);
+  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
+  const [editingIntegrationProfile, setEditingIntegrationProfile] = useState<IntegrationProfile | null>(null);
+  const [deletingIntegrationProfile, setDeletingIntegrationProfile] = useState<IntegrationProfile | null>(null);
+  const [formData, setFormData] = useState({
+    actionType: "",
+    dataType: "",
+    isActive: true
+  });
+
+  useEffect(() => {
+    loadData();
+  }, []);
+
+  const loadData = async () => {
+    try {
+      const response = await api.integrationProfiles.getAll();
+      setData(response.data);
+    } catch (error) {
+      console.error("Failed to load integrationProfiles:", error);
+      toast.error("Failed to load integrationProfiles");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleCreate = () => {
+    setEditingIntegrationProfile(null);
+    setFormData({
+    actionType: "",
+    dataType: "",
+    isActive: true
+    });
+    setDialogOpen(true);
+  };
+
+  const handleEdit = (item: IntegrationProfile) => {
+    setEditingIntegrationProfile(item);
+    setFormData({
+      actionType: item.actionType || "",
+      dataType: item.dataType || "",
+      isActive: item.isActive
+    });
+    setDialogOpen(true);
+  };
+
+  const handleDelete = (item: IntegrationProfile) => {
+    setDeletingIntegrationProfile(item);
+    setDeleteDialogOpen(true);
+  };
+
+  const handleSubmit = async () => {
+    try {
+      if (editingIntegrationProfile) {
+        await api.integrationProfiles.update(editingIntegrationProfile.profileId, formData);
+        toast.success("IntegrationProfile updated successfully");
+      } else {
+        await api.integrationProfiles.create(formData);
+        toast.success("IntegrationProfile created successfully");
+      }
+      setDialogOpen(false);
+      loadData();
+    } catch (error) {
+      console.error("Error saving integrationProfile:", error);
+      toast.error("Failed to save integrationProfile");
+    }
+  };
+
+  const confirmDelete = async () => {
+    if (!deletingIntegrationProfile) return;
+    try {
+      await api.integrationProfiles.delete(deletingIntegrationProfile.profileId);
+      toast.success("IntegrationProfile deleted successfully");
+      setDeleteDialogOpen(false);
+      loadData();
+    } catch (error) {
+      console.error("Error deleting integrationProfile:", error);
+      toast.error("Failed to delete integrationProfile");
+    }
+  };
+
   return (
     <DashboardLayout>
-      <div>
-        <h1 className="text-3xl font-bold">Integration Profiles</h1>
-        <p className="text-muted-foreground mt-2">Manage facility-specific integration profiles</p>
+      <div className="space-y-6">
+        <div className="flex items-center justify-between">
+          <div>
+            <h1 className="text-3xl font-bold">IntegrationProfiles</h1>
+            <p className="text-muted-foreground mt-1">
+              Manage facility-specific integration profiles
+            </p>
+          </div>
+          <Button onClick={handleCreate}>
+            <Plus className="h-4 w-4 mr-2" />
+            Add IntegrationProfile
+          </Button>
+        </div>
+
+        <Card>
+          <CardContent className="p-6">
+            {loading ? (
+              <LoadingSkeleton rows={5} />
+            ) : data.length === 0 ? (
+              <EmptyState
+                icon={Link}
+                title="No integrationProfiles found"
+                description="Get started by creating your first integrationProfile"
+                action={
+                  <Button onClick={handleCreate}>
+                    <Plus className="h-4 w-4 mr-2" />
+                    Add IntegrationProfile
+                  </Button>
+                }
+              />
+            ) : (
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Action Type</TableHead>
+                    <TableHead>Data Type</TableHead>
+                    <TableHead>Is Active</TableHead>
+                    <TableHead className="text-right">Actions</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {data.map((item) => (
+                    <TableRow key={item.profileId}>
+                      <TableCell className="font-medium">{item.actionType || "—"}</TableCell>
+                      <TableCell className="text-muted-foreground">{item.dataType || "—"}</TableCell>
+                      <TableCell>
+                        <Badge variant={item.isActive ? "default" : "secondary"}>
+                          {item.isActive ? "Active" : "Inactive"}
+                        </Badge>
+                      </TableCell>
+                      <TableCell className="text-right">
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => handleEdit(item)}
+                        >
+                          <Pencil className="h-4 w-4" />
+                        </Button>
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => handleDelete(item)}
+                        >
+                          <Trash2 className="h-4 w-4" />
+                        </Button>
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            )}
+          </CardContent>
+        </Card>
       </div>
+
+      <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>
+              {editingIntegrationProfile ? "Edit IntegrationProfile" : "Create IntegrationProfile"}
+            </DialogTitle>
+            <DialogDescription>
+              {editingIntegrationProfile
+                ? "Update the integrationProfile details below"
+                : "Enter the details for the new integrationProfile"}
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-4 py-4">
+            <div className="space-y-2">
+              <Label htmlFor="actionType">Action Type *</Label>
+              <Input
+                id="actionType"
+                type="text"
+                value={formData.actionType}
+                onChange={(e) => setFormData({ ...formData, actionType: e.target.value })}
+                placeholder="Enter action type"
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="dataType">Data Type</Label>
+              <Input
+                id="dataType"
+                type="text"
+                value={formData.dataType}
+                onChange={(e) => setFormData({ ...formData, dataType: e.target.value })}
+                placeholder="Enter data type"
+              />
+            </div>
+            <div className="flex items-center space-x-2">
+              <Switch
+                id="isActive"
+                checked={formData.isActive}
+                onCheckedChange={(checked) => setFormData({ ...formData, isActive: checked })}
+              />
+              <Label htmlFor="isActive">Active</Label>
+            </div>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setDialogOpen(false)}>
+              Cancel
+            </Button>
+            <Button onClick={handleSubmit} disabled={!formData.actionType.trim()}>
+              {editingIntegrationProfile ? "Update" : "Create"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      <ConfirmDialog
+        open={deleteDialogOpen}
+        onOpenChange={setDeleteDialogOpen}
+        title="Delete IntegrationProfile"
+        description={`Are you sure you want to delete this integrationProfile? This action cannot be undone.`}
+        onConfirm={confirmDelete}
+        confirmText="Delete"
+        variant="destructive"
+      />
     </DashboardLayout>
   );
 }

@@ -1,12 +1,298 @@
 import DashboardLayout from "@/components/DashboardLayout";
+import { Card, CardContent } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { Switch } from "@/components/ui/switch";
+import ConfirmDialog from "@/components/ConfirmDialog";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import { useEffect, useState } from "react";
+import { api } from "@/lib/api";
+import { Plus, Pencil, Trash2, Database } from "lucide-react";
+import { toast } from "sonner";
+import LoadingSkeleton from "@/components/LoadingSkeleton";
+import EmptyState from "@/components/EmptyState";
+import { Badge } from "@/components/ui/badge";
+
+interface ApiDefinition {
+  apiId: string;
+  name: string;
+  category: string;
+  method: string;
+  baseUrl: string;
+  pathTemplate: string;
+}
 
 export default function ApiDefinitions() {
+  const [data, setData] = useState<ApiDefinition[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [dialogOpen, setDialogOpen] = useState(false);
+  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
+  const [editingApiDefinition, setEditingApiDefinition] = useState<ApiDefinition | null>(null);
+  const [deletingApiDefinition, setDeletingApiDefinition] = useState<ApiDefinition | null>(null);
+  const [formData, setFormData] = useState({
+    name: "",
+    category: "",
+    method: "",
+    baseUrl: "",
+    pathTemplate: ""
+  });
+
+  useEffect(() => {
+    loadData();
+  }, []);
+
+  const loadData = async () => {
+    try {
+      const response = await api.apiDefinitions.getAll();
+      setData(response.data);
+    } catch (error) {
+      console.error("Failed to load apiDefinitions:", error);
+      toast.error("Failed to load apiDefinitions");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleCreate = () => {
+    setEditingApiDefinition(null);
+    setFormData({
+    name: "",
+    category: "",
+    method: "",
+    baseUrl: "",
+    pathTemplate: ""
+    });
+    setDialogOpen(true);
+  };
+
+  const handleEdit = (item: ApiDefinition) => {
+    setEditingApiDefinition(item);
+    setFormData({
+      name: item.name || "",
+      category: item.category || "",
+      method: item.method || "",
+      baseUrl: item.baseUrl || "",
+      pathTemplate: item.pathTemplate || ""
+    });
+    setDialogOpen(true);
+  };
+
+  const handleDelete = (item: ApiDefinition) => {
+    setDeletingApiDefinition(item);
+    setDeleteDialogOpen(true);
+  };
+
+  const handleSubmit = async () => {
+    try {
+      if (editingApiDefinition) {
+        await api.apiDefinitions.update(editingApiDefinition.apiId, formData);
+        toast.success("ApiDefinition updated successfully");
+      } else {
+        await api.apiDefinitions.create(formData);
+        toast.success("ApiDefinition created successfully");
+      }
+      setDialogOpen(false);
+      loadData();
+    } catch (error) {
+      console.error("Error saving apiDefinition:", error);
+      toast.error("Failed to save apiDefinition");
+    }
+  };
+
+  const confirmDelete = async () => {
+    if (!deletingApiDefinition) return;
+    try {
+      await api.apiDefinitions.delete(deletingApiDefinition.apiId);
+      toast.success("ApiDefinition deleted successfully");
+      setDeleteDialogOpen(false);
+      loadData();
+    } catch (error) {
+      console.error("Error deleting apiDefinition:", error);
+      toast.error("Failed to delete apiDefinition");
+    }
+  };
+
   return (
     <DashboardLayout>
-      <div>
-        <h1 className="text-3xl font-bold">API Definitions</h1>
-        <p className="text-muted-foreground mt-2">Manage external API definitions for UIL</p>
+      <div className="space-y-6">
+        <div className="flex items-center justify-between">
+          <div>
+            <h1 className="text-3xl font-bold">ApiDefinitions</h1>
+            <p className="text-muted-foreground mt-1">
+              Manage API definitions for external integrations
+            </p>
+          </div>
+          <Button onClick={handleCreate}>
+            <Plus className="h-4 w-4 mr-2" />
+            Add ApiDefinition
+          </Button>
+        </div>
+
+        <Card>
+          <CardContent className="p-6">
+            {loading ? (
+              <LoadingSkeleton rows={5} />
+            ) : data.length === 0 ? (
+              <EmptyState
+                icon={Database}
+                title="No apiDefinitions found"
+                description="Get started by creating your first apiDefinition"
+                action={
+                  <Button onClick={handleCreate}>
+                    <Plus className="h-4 w-4 mr-2" />
+                    Add ApiDefinition
+                  </Button>
+                }
+              />
+            ) : (
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Name</TableHead>
+                    <TableHead>Category</TableHead>
+                    <TableHead>Method</TableHead>
+                    <TableHead>Base Url</TableHead>
+                    <TableHead className="text-right">Actions</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {data.map((item) => (
+                    <TableRow key={item.apiId}>
+                      <TableCell className="font-medium">{item.name || "—"}</TableCell>
+                      <TableCell className="text-muted-foreground">{item.category || "—"}</TableCell>
+                      <TableCell className="text-muted-foreground">{item.method || "—"}</TableCell>
+                      <TableCell className="text-muted-foreground">{item.baseUrl || "—"}</TableCell>
+                      <TableCell className="text-right">
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => handleEdit(item)}
+                        >
+                          <Pencil className="h-4 w-4" />
+                        </Button>
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => handleDelete(item)}
+                        >
+                          <Trash2 className="h-4 w-4" />
+                        </Button>
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            )}
+          </CardContent>
+        </Card>
       </div>
+
+      <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>
+              {editingApiDefinition ? "Edit ApiDefinition" : "Create ApiDefinition"}
+            </DialogTitle>
+            <DialogDescription>
+              {editingApiDefinition
+                ? "Update the apiDefinition details below"
+                : "Enter the details for the new apiDefinition"}
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-4 py-4">
+            <div className="space-y-2">
+              <Label htmlFor="name">Name *</Label>
+              <Input
+                id="name"
+                type="text"
+                value={formData.name}
+                onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                placeholder="Enter name"
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="category">Category *</Label>
+              <Input
+                id="category"
+                type="text"
+                value={formData.category}
+                onChange={(e) => setFormData({ ...formData, category: e.target.value })}
+                placeholder="Enter category"
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="method">Method *</Label>
+              <select
+                id="method"
+                value={formData.method}
+                onChange={(e) => setFormData({ ...formData, method: e.target.value })}
+                className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
+              >
+                <option value="">Select method</option>
+                <option value="GET">GET</option>
+                <option value="POST">POST</option>
+                <option value="PUT">PUT</option>
+                <option value="DELETE">DELETE</option>
+              </select>
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="baseUrl">Base URL *</Label>
+              <Input
+                id="baseUrl"
+                type="text"
+                value={formData.baseUrl}
+                onChange={(e) => setFormData({ ...formData, baseUrl: e.target.value })}
+                placeholder="Enter base url"
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="pathTemplate">Path Template</Label>
+              <Input
+                id="pathTemplate"
+                type="text"
+                value={formData.pathTemplate}
+                onChange={(e) => setFormData({ ...formData, pathTemplate: e.target.value })}
+                placeholder="Enter path template"
+              />
+            </div>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setDialogOpen(false)}>
+              Cancel
+            </Button>
+            <Button onClick={handleSubmit} disabled={!formData.name.trim()}>
+              {editingApiDefinition ? "Update" : "Create"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      <ConfirmDialog
+        open={deleteDialogOpen}
+        onOpenChange={setDeleteDialogOpen}
+        title="Delete ApiDefinition"
+        description={`Are you sure you want to delete this apiDefinition? This action cannot be undone.`}
+        onConfirm={confirmDelete}
+        confirmText="Delete"
+        variant="destructive"
+      />
     </DashboardLayout>
   );
 }
