@@ -20,6 +20,7 @@ import Roles from "./pages/users/Roles";
 import AuditLogs from "./pages/AuditLogs";
 import Login from "./pages/Login";
 import LLMProviders from "./pages/settings/LLMProviders";
+import APIRegistry from "./pages/api-registry/APIRegistry";
 
 function Router() {
   return (
@@ -88,6 +89,11 @@ function Router() {
       <Route path="/settings/llm-providers">
         <ProtectedRoute>
           <LLMProviders />
+        </ProtectedRoute>
+      </Route>
+      <Route path="/api-registry">
+        <ProtectedRoute>
+          <APIRegistry />
         </ProtectedRoute>
       </Route>
       <Route path={"/404"} component={NotFound} />

@@ -14,6 +14,7 @@ import {
   LogOut,
   Settings,
   Brain,
+  Code,
 } from "lucide-react";
 import { useState } from "react";
 import { Link, useLocation } from "wouter";
@@ -34,6 +35,11 @@ const navigation: NavItem[] = [
     title: "Dashboard",
     href: "/",
     icon: LayoutDashboard,
+  },
+  {
+    title: "API Registry",
+    href: "/api-registry",
+    icon: Code,
   },
   {
     title: "UIL Management",

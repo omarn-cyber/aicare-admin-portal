@@ -635,3 +635,18 @@
 - [ ] Prevent manual URL entry (force selection)
 - [ ] Update Tool entity to reference UILConnectorId
 - [ ] Test tool creation with API selection
+
+
+## Phase 26: API Registry Frontend
+- [x] Create APIRegistry page component
+- [x] Add Internal APIs tab (Swagger auto-discovery mock data)
+- [x] Add External APIs tab (UIL Connectors mock data)
+- [x] Add search and filtering
+- [x] Add stats cards (Internal APIs, External APIs, Active Connectors, Avg Completeness)
+- [x] Add route to App.tsx
+- [x] Add navigation menu item
+- [ ] Connect External APIs tab to real backend (GET /api/uil-connectors)
+- [ ] Add "Add External API" dialog
+- [ ] Add "Edit API" dialog
+- [ ] Add "Test Connection" functionality
+- [ ] Add real-time Swagger JSON fetching for Internal APIs tab
