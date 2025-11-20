@@ -33,6 +33,13 @@ import { usePagination } from "@/hooks/usePagination";
 import TablePagination from "@/components/TablePagination";
 import { useSearch } from "@/hooks/useSearch";
 import SearchBar from "@/components/SearchBar";
+import { useBulkSelect } from "@/hooks/useBulkSelect";
+import BulkActionBar from "@/components/BulkActionBar";
+import { Checkbox } from "@/components/ui/checkbox";
+import { useCSVExport } from "@/hooks/useCSVExport";
+import { Download } from "lucide-react";
+import { useSorting } from "@/hooks/useSorting";
+import SortableTableHead from "@/components/SortableTableHead";
 
 interface WorkflowAssignment {
   assignmentId: string;
@@ -48,13 +55,35 @@ export default function WorkflowAssignments() {
     searchFields: ['assignmentId']
   });
   
-  // Pagination on filtered data
-  const pagination = usePagination({ data: search.filteredData, initialPageSize: 10 });
+  // Sorting
+  const sorting = useSorting({ data: search.filteredData });
+  
+  // Pagination on sorted data
+  const pagination = usePagination({ data: sorting.sortedData, initialPageSize: 10 });
+  
+  // Bulk selection
+  const bulkSelect = useBulkSelect({
+    data: pagination.paginatedData,
+    getItemId: (item) => item.assignmentId,
+  });
+  
+  // CSV Export
+  const csvExport = useCSVExport({
+    data: sorting.sortedData,
+    filename: 'workflow_assignments',
+    columns: [
+      { key: 'assignmentId', header: 'Assignment ID' },
+      { key: 'isActive', header: 'Is Active' },
+    ],
+  });
   const [loading, setLoading] = useState(true);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [editingWorkflowAssignment, setEditingWorkflowAssignment] = useState<WorkflowAssignment | null>(null);
   const [deletingWorkflowAssignment, setDeletingWorkflowAssignment] = useState<WorkflowAssignment | null>(null);
+  const [bulkDeleteDialogOpen, setBulkDeleteDialogOpen] = useState(false);
+  const [bulkActivateDialogOpen, setBulkActivateDialogOpen] = useState(false);
+  const [bulkDeactivateDialogOpen, setBulkDeactivateDialogOpen] = useState(false);
   const [formData, setFormData] = useState({
     isActive: true
   });
@@ -126,6 +155,55 @@ export default function WorkflowAssignments() {
     }
   };
 
+  const handleBulkDelete = async () => {
+    try {
+      await Promise.all(
+        bulkSelect.selectedItems.map((item) => api.workflowAssignments.delete(item.assignmentId))
+      );
+      toast.success(`${bulkSelect.selectedCount} workflow assignments deleted successfully`);
+      setBulkDeleteDialogOpen(false);
+      bulkSelect.clearSelection();
+      loadData();
+    } catch (error) {
+      console.error("Error deleting workflow assignments:", error);
+      toast.error("Failed to delete workflow assignments");
+    }
+  };
+
+  const handleBulkActivate = async () => {
+    try {
+      await Promise.all(
+        bulkSelect.selectedItems.map((item) =>
+          api.workflowAssignments.update(item.assignmentId, { ...item, isActive: true })
+        )
+      );
+      toast.success(`${bulkSelect.selectedCount} workflow assignments activated successfully`);
+      setBulkActivateDialogOpen(false);
+      bulkSelect.clearSelection();
+      loadData();
+    } catch (error) {
+      console.error("Error activating workflow assignments:", error);
+      toast.error("Failed to activate workflow assignments");
+    }
+  };
+
+  const handleBulkDeactivate = async () => {
+    try {
+      await Promise.all(
+        bulkSelect.selectedItems.map((item) =>
+          api.workflowAssignments.update(item.assignmentId, { ...item, isActive: false })
+        )
+      );
+      toast.success(`${bulkSelect.selectedCount} workflow assignments deactivated successfully`);
+      setBulkDeactivateDialogOpen(false);
+      bulkSelect.clearSelection();
+      loadData();
+    } catch (error) {
+      console.error("Error deactivating workflow assignments:", error);
+      toast.error("Failed to deactivate workflow assignments");
+    }
+  };
+
   return (
     <DashboardLayout>
       <div className="space-y-6">
@@ -136,10 +214,16 @@ export default function WorkflowAssignments() {
               Manage workflow access assignments
             </p>
           </div>
-          <Button onClick={handleCreate}>
-            <Plus className="h-4 w-4 mr-2" />
-            Add WorkflowAssignment
-          </Button>
+          <div className="flex gap-2">
+            <Button variant="outline" onClick={csvExport.exportToCSV}>
+              <Download className="h-4 w-4 mr-2" />
+              Export CSV
+            </Button>
+            <Button onClick={handleCreate}>
+              <Plus className="h-4 w-4 mr-2" />
+              Add WorkflowAssignment
+            </Button>
+          </div>
         </div>
 
         <div className="flex items-center gap-4">
@@ -174,13 +258,17 @@ export default function WorkflowAssignments() {
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead>Is Active</TableHead>
+                    <TableHead className="w-12"><Checkbox checked={bulkSelect.isAllSelected} onCheckedChange={bulkSelect.toggleSelectAll} aria-label="Select all" /></TableHead>
+                    <SortableTableHead column="assignmentId" label="Assignment ID" sortColumn={sorting.sortColumn} sortDirection={sorting.sortDirection} onSort={sorting.handleSort} />
+                    <SortableTableHead column="isActive" label="Is Active" sortColumn={sorting.sortColumn} sortDirection={sorting.sortDirection} onSort={sorting.handleSort} />
                     <TableHead className="text-right">Actions</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
                   {pagination.paginatedData.map((item) => (
                     <TableRow key={item.assignmentId}>
+                      <TableCell><Checkbox checked={bulkSelect.isSelected(item.assignmentId)} onCheckedChange={() => bulkSelect.toggleSelect(item.assignmentId)} aria-label={`Select ${item.assignmentId}`} /></TableCell>
+                      <TableCell className="font-medium">{item.assignmentId || "—"}</TableCell>
                       <TableCell>
                         <Badge variant={item.isActive ? "default" : "secondary"}>
                           {item.isActive ? "Active" : "Inactive"}
@@ -267,6 +355,12 @@ export default function WorkflowAssignments() {
         confirmText="Delete"
         variant="destructive"
       />
+
+      <ConfirmDialog open={bulkDeleteDialogOpen} onOpenChange={setBulkDeleteDialogOpen} title="Delete Multiple Workflow Assignments" description={`Are you sure you want to delete ${bulkSelect.selectedCount} workflow assignments? This action cannot be undone.`} onConfirm={handleBulkDelete} confirmText="Delete All" variant="destructive" />
+      <ConfirmDialog open={bulkActivateDialogOpen} onOpenChange={setBulkActivateDialogOpen} title="Activate Multiple Workflow Assignments" description={`Are you sure you want to activate ${bulkSelect.selectedCount} workflow assignments?`} onConfirm={handleBulkActivate} confirmText="Activate All" />
+      <ConfirmDialog open={bulkDeactivateDialogOpen} onOpenChange={setBulkDeactivateDialogOpen} title="Deactivate Multiple Workflow Assignments" description={`Are you sure you want to deactivate ${bulkSelect.selectedCount} workflow assignments?`} onConfirm={handleBulkDeactivate} confirmText="Deactivate All" />
+
+      <BulkActionBar selectedCount={bulkSelect.selectedCount} onClearSelection={bulkSelect.clearSelection} onBulkDelete={() => setBulkDeleteDialogOpen(true)} onBulkActivate={() => setBulkActivateDialogOpen(true)} onBulkDeactivate={() => setBulkDeactivateDialogOpen(true)} />
     </DashboardLayout>
   );
 }

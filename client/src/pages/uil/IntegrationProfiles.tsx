@@ -33,6 +33,13 @@ import { usePagination } from "@/hooks/usePagination";
 import TablePagination from "@/components/TablePagination";
 import { useSearch } from "@/hooks/useSearch";
 import SearchBar from "@/components/SearchBar";
+import { useBulkSelect } from "@/hooks/useBulkSelect";
+import BulkActionBar from "@/components/BulkActionBar";
+import { Checkbox } from "@/components/ui/checkbox";
+import { useCSVExport } from "@/hooks/useCSVExport";
+import { Download } from "lucide-react";
+import { useSorting } from "@/hooks/useSorting";
+import SortableTableHead from "@/components/SortableTableHead";
 
 interface IntegrationProfile {
   profileId: string;
@@ -50,13 +57,37 @@ export default function IntegrationProfiles() {
     searchFields: ['actionType', 'dataType']
   });
   
-  // Pagination on filtered data
-  const pagination = usePagination({ data: search.filteredData, initialPageSize: 10 });
+  // Sorting
+  const sorting = useSorting({ data: search.filteredData });
+  
+  // Pagination on sorted data
+  const pagination = usePagination({ data: sorting.sortedData, initialPageSize: 10 });
+  
+  // Bulk selection
+  const bulkSelect = useBulkSelect({
+    data: pagination.paginatedData,
+    getItemId: (item) => item.profileId,
+  });
+  
+  // CSV Export
+  const csvExport = useCSVExport({
+    data: sorting.sortedData,
+    filename: 'integration_profiles',
+    columns: [
+      { key: 'profileId', header: 'Profile ID' },
+      { key: 'actionType', header: 'Action Type' },
+      { key: 'dataType', header: 'Data Type' },
+      { key: 'isActive', header: 'Is Active' },
+    ],
+  });
   const [loading, setLoading] = useState(true);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [editingIntegrationProfile, setEditingIntegrationProfile] = useState<IntegrationProfile | null>(null);
   const [deletingIntegrationProfile, setDeletingIntegrationProfile] = useState<IntegrationProfile | null>(null);
+  const [bulkDeleteDialogOpen, setBulkDeleteDialogOpen] = useState(false);
+  const [bulkActivateDialogOpen, setBulkActivateDialogOpen] = useState(false);
+  const [bulkDeactivateDialogOpen, setBulkDeactivateDialogOpen] = useState(false);
   const [formData, setFormData] = useState({
     actionType: "",
     dataType: "",
@@ -134,6 +165,55 @@ export default function IntegrationProfiles() {
     }
   };
 
+  const handleBulkDelete = async () => {
+    try {
+      await Promise.all(
+        bulkSelect.selectedItems.map((item) => api.integrationProfiles.delete(item.profileId))
+      );
+      toast.success(`${bulkSelect.selectedCount} integration profiles deleted successfully`);
+      setBulkDeleteDialogOpen(false);
+      bulkSelect.clearSelection();
+      loadData();
+    } catch (error) {
+      console.error("Error deleting integration profiles:", error);
+      toast.error("Failed to delete integration profiles");
+    }
+  };
+
+  const handleBulkActivate = async () => {
+    try {
+      await Promise.all(
+        bulkSelect.selectedItems.map((item) =>
+          api.integrationProfiles.update(item.profileId, { ...item, isActive: true })
+        )
+      );
+      toast.success(`${bulkSelect.selectedCount} integration profiles activated successfully`);
+      setBulkActivateDialogOpen(false);
+      bulkSelect.clearSelection();
+      loadData();
+    } catch (error) {
+      console.error("Error activating integration profiles:", error);
+      toast.error("Failed to activate integration profiles");
+    }
+  };
+
+  const handleBulkDeactivate = async () => {
+    try {
+      await Promise.all(
+        bulkSelect.selectedItems.map((item) =>
+          api.integrationProfiles.update(item.profileId, { ...item, isActive: false })
+        )
+      );
+      toast.success(`${bulkSelect.selectedCount} integration profiles deactivated successfully`);
+      setBulkDeactivateDialogOpen(false);
+      bulkSelect.clearSelection();
+      loadData();
+    } catch (error) {
+      console.error("Error deactivating integration profiles:", error);
+      toast.error("Failed to deactivate integration profiles");
+    }
+  };
+
   return (
     <DashboardLayout>
       <div className="space-y-6">
@@ -144,10 +224,16 @@ export default function IntegrationProfiles() {
               Manage facility-specific integration profiles
             </p>
           </div>
-          <Button onClick={handleCreate}>
-            <Plus className="h-4 w-4 mr-2" />
-            Add IntegrationProfile
-          </Button>
+          <div className="flex gap-2">
+            <Button variant="outline" onClick={csvExport.exportToCSV}>
+              <Download className="h-4 w-4 mr-2" />
+              Export CSV
+            </Button>
+            <Button onClick={handleCreate}>
+              <Plus className="h-4 w-4 mr-2" />
+              Add IntegrationProfile
+            </Button>
+          </div>
         </div>
 
         <div className="flex items-center gap-4">
@@ -182,15 +268,21 @@ export default function IntegrationProfiles() {
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead>Action Type</TableHead>
-                    <TableHead>Data Type</TableHead>
-                    <TableHead>Is Active</TableHead>
+                    <TableHead className="w-12">
+                      <Checkbox checked={bulkSelect.isAllSelected} onCheckedChange={bulkSelect.toggleSelectAll} aria-label="Select all" />
+                    </TableHead>
+                    <SortableTableHead column="actionType" label="Action Type" sortColumn={sorting.sortColumn} sortDirection={sorting.sortDirection} onSort={sorting.handleSort} />
+                    <SortableTableHead column="dataType" label="Data Type" sortColumn={sorting.sortColumn} sortDirection={sorting.sortDirection} onSort={sorting.handleSort} />
+                    <SortableTableHead column="isActive" label="Is Active" sortColumn={sorting.sortColumn} sortDirection={sorting.sortDirection} onSort={sorting.handleSort} />
                     <TableHead className="text-right">Actions</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
                   {pagination.paginatedData.map((item) => (
                     <TableRow key={item.profileId}>
+                      <TableCell>
+                        <Checkbox checked={bulkSelect.isSelected(item.profileId)} onCheckedChange={() => bulkSelect.toggleSelect(item.profileId)} aria-label={`Select ${item.actionType}`} />
+                      </TableCell>
                       <TableCell className="font-medium">{item.actionType || "—"}</TableCell>
                       <TableCell className="text-muted-foreground">{item.dataType || "—"}</TableCell>
                       <TableCell>
@@ -299,6 +391,12 @@ export default function IntegrationProfiles() {
         confirmText="Delete"
         variant="destructive"
       />
+
+      <ConfirmDialog open={bulkDeleteDialogOpen} onOpenChange={setBulkDeleteDialogOpen} title="Delete Multiple Integration Profiles" description={`Are you sure you want to delete ${bulkSelect.selectedCount} integration profiles? This action cannot be undone.`} onConfirm={handleBulkDelete} confirmText="Delete All" variant="destructive" />
+      <ConfirmDialog open={bulkActivateDialogOpen} onOpenChange={setBulkActivateDialogOpen} title="Activate Multiple Integration Profiles" description={`Are you sure you want to activate ${bulkSelect.selectedCount} integration profiles?`} onConfirm={handleBulkActivate} confirmText="Activate All" />
+      <ConfirmDialog open={bulkDeactivateDialogOpen} onOpenChange={setBulkDeactivateDialogOpen} title="Deactivate Multiple Integration Profiles" description={`Are you sure you want to deactivate ${bulkSelect.selectedCount} integration profiles?`} onConfirm={handleBulkDeactivate} confirmText="Deactivate All" />
+
+      <BulkActionBar selectedCount={bulkSelect.selectedCount} onClearSelection={bulkSelect.clearSelection} onBulkDelete={() => setBulkDeleteDialogOpen(true)} onBulkActivate={() => setBulkActivateDialogOpen(true)} onBulkDeactivate={() => setBulkDeactivateDialogOpen(true)} />
     </DashboardLayout>
   );
 }

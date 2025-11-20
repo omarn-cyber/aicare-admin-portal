@@ -33,6 +33,13 @@ import { usePagination } from "@/hooks/usePagination";
 import TablePagination from "@/components/TablePagination";
 import { useSearch } from "@/hooks/useSearch";
 import SearchBar from "@/components/SearchBar";
+import { useBulkSelect } from "@/hooks/useBulkSelect";
+import BulkActionBar from "@/components/BulkActionBar";
+import { Checkbox } from "@/components/ui/checkbox";
+import { useCSVExport } from "@/hooks/useCSVExport";
+import { Download } from "lucide-react";
+import { useSorting } from "@/hooks/useSorting";
+import SortableTableHead from "@/components/SortableTableHead";
 import {
   Select,
   SelectContent,
@@ -57,13 +64,35 @@ export default function Prompts() {
     searchFields: ['name', 'description', 'language']
   });
   
-  // Pagination on filtered data
-  const pagination = usePagination({ data: search.filteredData, initialPageSize: 10 });
+  // Sorting
+  const sorting = useSorting({ data: search.filteredData });
+  
+  // Pagination on sorted data
+  const pagination = usePagination({ data: sorting.sortedData, initialPageSize: 10 });
+  
+  // Bulk selection
+  const bulkSelect = useBulkSelect({
+    data: pagination.paginatedData,
+    getItemId: (item) => item.promptId,
+  });
+  
+  // CSV Export
+  const csvExport = useCSVExport({
+    data: sorting.sortedData,
+    filename: 'prompts',
+    columns: [
+      { key: 'promptId', header: 'Prompt ID' },
+      { key: 'name', header: 'Name' },
+      { key: 'description', header: 'Description' },
+      { key: 'language', header: 'Language' },
+    ],
+  });
   const [loading, setLoading] = useState(true);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [editingPrompt, setEditingPrompt] = useState<Prompt | null>(null);
   const [deletingPrompt, setDeletingPrompt] = useState<Prompt | null>(null);
+  const [bulkDeleteDialogOpen, setBulkDeleteDialogOpen] = useState(false);
   const [formData, setFormData] = useState({
     name: "",
     description: "",
@@ -141,6 +170,21 @@ export default function Prompts() {
     }
   };
 
+  const handleBulkDelete = async () => {
+    try {
+      await Promise.all(
+        bulkSelect.selectedItems.map((item) => api.prompts.delete(item.promptId))
+      );
+      toast.success(`${bulkSelect.selectedCount} prompts deleted successfully`);
+      setBulkDeleteDialogOpen(false);
+      bulkSelect.clearSelection();
+      loadData();
+    } catch (error) {
+      console.error("Error deleting prompts:", error);
+      toast.error("Failed to delete prompts");
+    }
+  };
+
   return (
     <DashboardLayout>
       <div className="space-y-6">
@@ -151,10 +195,16 @@ export default function Prompts() {
               Manage AI prompts in the ACE Registry
             </p>
           </div>
-          <Button onClick={handleCreate}>
-            <Plus className="h-4 w-4 mr-2" />
-            Add Prompt
-          </Button>
+          <div className="flex gap-2">
+            <Button variant="outline" onClick={csvExport.exportToCSV}>
+              <Download className="h-4 w-4 mr-2" />
+              Export CSV
+            </Button>
+            <Button onClick={handleCreate}>
+              <Plus className="h-4 w-4 mr-2" />
+              Add Prompt
+            </Button>
+          </div>
         </div>
 
         <div className="flex items-center gap-4">
@@ -189,15 +239,17 @@ export default function Prompts() {
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead>Name</TableHead>
-                    <TableHead>Description</TableHead>
-                    <TableHead>Language</TableHead>
+                    <TableHead className="w-12"><Checkbox checked={bulkSelect.isAllSelected} onCheckedChange={bulkSelect.toggleSelectAll} aria-label="Select all" /></TableHead>
+                    <SortableTableHead column="name" label="Name" sortColumn={sorting.sortColumn} sortDirection={sorting.sortDirection} onSort={sorting.handleSort} />
+                    <SortableTableHead column="description" label="Description" sortColumn={sorting.sortColumn} sortDirection={sorting.sortDirection} onSort={sorting.handleSort} />
+                    <SortableTableHead column="language" label="Language" sortColumn={sorting.sortColumn} sortDirection={sorting.sortDirection} onSort={sorting.handleSort} />
                     <TableHead className="text-right">Actions</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
                   {pagination.paginatedData.map((item) => (
                     <TableRow key={item.promptId}>
+                      <TableCell><Checkbox checked={bulkSelect.isSelected(item.promptId)} onCheckedChange={() => bulkSelect.toggleSelect(item.promptId)} aria-label={`Select ${item.name}`} /></TableCell>
                       <TableCell className="font-medium">{item.name || "—"}</TableCell>
                       <TableCell className="text-muted-foreground">{item.description || "—"}</TableCell>
                       <TableCell className="text-muted-foreground">{item.language || "—"}</TableCell>
@@ -304,6 +356,10 @@ export default function Prompts() {
         confirmText="Delete"
         variant="destructive"
       />
+
+      <ConfirmDialog open={bulkDeleteDialogOpen} onOpenChange={setBulkDeleteDialogOpen} title="Delete Multiple Prompts" description={`Are you sure you want to delete ${bulkSelect.selectedCount} prompts? This action cannot be undone.`} onConfirm={handleBulkDelete} confirmText="Delete All" variant="destructive" />
+
+      <BulkActionBar selectedCount={bulkSelect.selectedCount} onClearSelection={bulkSelect.clearSelection} onBulkDelete={() => setBulkDeleteDialogOpen(true)} />
     </DashboardLayout>
   );
 }

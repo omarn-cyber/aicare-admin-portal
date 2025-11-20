@@ -33,6 +33,13 @@ import { usePagination } from "@/hooks/usePagination";
 import TablePagination from "@/components/TablePagination";
 import { useSearch } from "@/hooks/useSearch";
 import SearchBar from "@/components/SearchBar";
+import { useBulkSelect } from "@/hooks/useBulkSelect";
+import BulkActionBar from "@/components/BulkActionBar";
+import { Checkbox } from "@/components/ui/checkbox";
+import { useCSVExport } from "@/hooks/useCSVExport";
+import { Download } from "lucide-react";
+import { useSorting } from "@/hooks/useSorting";
+import SortableTableHead from "@/components/SortableTableHead";
 import {
   Select,
   SelectContent,
@@ -57,13 +64,35 @@ export default function Workflows() {
     searchFields: ['name', 'description'],
   });
   
-  // Pagination on filtered data
-  const pagination = usePagination({ data: search.filteredData, initialPageSize: 10 });
+  // Sorting
+  const sorting = useSorting({ data: search.filteredData });
+  
+  // Pagination on sorted data
+  const pagination = usePagination({ data: sorting.sortedData, initialPageSize: 10 });
+  
+  // Bulk selection
+  const bulkSelect = useBulkSelect({
+    data: pagination.paginatedData,
+    getItemId: (item) => item.workflowId,
+  });
+  
+  // CSV Export
+  const csvExport = useCSVExport({
+    data: sorting.sortedData,
+    filename: 'workflows',
+    columns: [
+      { key: 'workflowId', header: 'Workflow ID' },
+      { key: 'code', header: 'Code' },
+      { key: 'name', header: 'Name' },
+      { key: 'description', header: 'Description' },
+    ],
+  });
   const [loading, setLoading] = useState(true);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [editingWorkflow, setEditingWorkflow] = useState<Workflow | null>(null);
   const [deletingWorkflow, setDeletingWorkflow] = useState<Workflow | null>(null);
+  const [bulkDeleteDialogOpen, setBulkDeleteDialogOpen] = useState(false);
   const [formData, setFormData] = useState({
     code: "",
     name: "",
@@ -141,6 +170,21 @@ export default function Workflows() {
     }
   };
 
+  const handleBulkDelete = async () => {
+    try {
+      await Promise.all(
+        bulkSelect.selectedItems.map((item) => api.workflows.delete(item.workflowId))
+      );
+      toast.success(`${bulkSelect.selectedCount} workflows deleted successfully`);
+      setBulkDeleteDialogOpen(false);
+      bulkSelect.clearSelection();
+      loadData();
+    } catch (error) {
+      console.error("Error deleting workflows:", error);
+      toast.error("Failed to delete workflows");
+    }
+  };
+
   return (
     <DashboardLayout>
       <div className="space-y-6">
@@ -151,10 +195,16 @@ export default function Workflows() {
               Manage workflows in the ACE Registry
             </p>
           </div>
-          <Button onClick={handleCreate}>
-            <Plus className="h-4 w-4 mr-2" />
-            Add Workflow
-          </Button>
+          <div className="flex gap-2">
+            <Button variant="outline" onClick={csvExport.exportToCSV}>
+              <Download className="h-4 w-4 mr-2" />
+              Export CSV
+            </Button>
+            <Button onClick={handleCreate}>
+              <Plus className="h-4 w-4 mr-2" />
+              Add Workflow
+            </Button>
+          </div>
         </div>
 
         <div className="flex items-center gap-4">
@@ -189,15 +239,17 @@ export default function Workflows() {
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead>Code</TableHead>
-                    <TableHead>Name</TableHead>
-                    <TableHead>Description</TableHead>
+                    <TableHead className="w-12"><Checkbox checked={bulkSelect.isAllSelected} onCheckedChange={bulkSelect.toggleSelectAll} aria-label="Select all" /></TableHead>
+                    <SortableTableHead column="code" label="Code" sortColumn={sorting.sortColumn} sortDirection={sorting.sortDirection} onSort={sorting.handleSort} />
+                    <SortableTableHead column="name" label="Name" sortColumn={sorting.sortColumn} sortDirection={sorting.sortDirection} onSort={sorting.handleSort} />
+                    <SortableTableHead column="description" label="Description" sortColumn={sorting.sortColumn} sortDirection={sorting.sortDirection} onSort={sorting.handleSort} />
                     <TableHead className="text-right">Actions</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
                   {pagination.paginatedData.map((item) => (
                     <TableRow key={item.workflowId}>
+                      <TableCell><Checkbox checked={bulkSelect.isSelected(item.workflowId)} onCheckedChange={() => bulkSelect.toggleSelect(item.workflowId)} aria-label={`Select ${item.name}`} /></TableCell>
                       <TableCell className="font-medium">{item.code || "—"}</TableCell>
                       <TableCell className="text-muted-foreground">{item.name || "—"}</TableCell>
                       <TableCell className="text-muted-foreground">{item.description || "—"}</TableCell>
@@ -304,6 +356,10 @@ export default function Workflows() {
         confirmText="Delete"
         variant="destructive"
       />
+
+      <ConfirmDialog open={bulkDeleteDialogOpen} onOpenChange={setBulkDeleteDialogOpen} title="Delete Multiple Workflows" description={`Are you sure you want to delete ${bulkSelect.selectedCount} workflows? This action cannot be undone.`} onConfirm={handleBulkDelete} confirmText="Delete All" variant="destructive" />
+
+      <BulkActionBar selectedCount={bulkSelect.selectedCount} onClearSelection={bulkSelect.clearSelection} onBulkDelete={() => setBulkDeleteDialogOpen(true)} />
     </DashboardLayout>
   );
 }

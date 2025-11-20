@@ -33,6 +33,13 @@ import { usePagination } from "@/hooks/usePagination";
 import TablePagination from "@/components/TablePagination";
 import { useSearch } from "@/hooks/useSearch";
 import SearchBar from "@/components/SearchBar";
+import { useBulkSelect } from "@/hooks/useBulkSelect";
+import BulkActionBar from "@/components/BulkActionBar";
+import { Checkbox } from "@/components/ui/checkbox";
+import { useCSVExport } from "@/hooks/useCSVExport";
+import { Download } from "lucide-react";
+import { useSorting } from "@/hooks/useSorting";
+import SortableTableHead from "@/components/SortableTableHead";
 import {
   Select,
   SelectContent,
@@ -65,13 +72,37 @@ export default function ApiDefinitions() {
     },
   });
   
-  // Pagination on filtered data
-  const pagination = usePagination({ data: search.filteredData, initialPageSize: 10 });
+  // Sorting
+  const sorting = useSorting({ data: search.filteredData });
+  
+  // Pagination on sorted data
+  const pagination = usePagination({ data: sorting.sortedData, initialPageSize: 10 });
+  
+  // Bulk selection
+  const bulkSelect = useBulkSelect({
+    data: pagination.paginatedData,
+    getItemId: (item) => item.apiId,
+  });
+  
+  // CSV Export
+  const csvExport = useCSVExport({
+    data: sorting.sortedData,
+    filename: 'api_definitions',
+    columns: [
+      { key: 'apiId', header: 'API ID' },
+      { key: 'name', header: 'Name' },
+      { key: 'category', header: 'Category' },
+      { key: 'method', header: 'Method' },
+      { key: 'baseUrl', header: 'Base URL' },
+      { key: 'pathTemplate', header: 'Path Template' },
+    ],
+  });
   const [loading, setLoading] = useState(true);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [editingApiDefinition, setEditingApiDefinition] = useState<ApiDefinition | null>(null);
   const [deletingApiDefinition, setDeletingApiDefinition] = useState<ApiDefinition | null>(null);
+  const [bulkDeleteDialogOpen, setBulkDeleteDialogOpen] = useState(false);
   const [formData, setFormData] = useState({
     name: "",
     category: "",
@@ -155,6 +186,21 @@ export default function ApiDefinitions() {
     }
   };
 
+  const handleBulkDelete = async () => {
+    try {
+      await Promise.all(
+        bulkSelect.selectedItems.map((item) => api.apiDefinitions.delete(item.apiId))
+      );
+      toast.success(`${bulkSelect.selectedCount} API definitions deleted successfully`);
+      setBulkDeleteDialogOpen(false);
+      bulkSelect.clearSelection();
+      loadData();
+    } catch (error) {
+      console.error("Error deleting API definitions:", error);
+      toast.error("Failed to delete API definitions");
+    }
+  };
+
   return (
     <DashboardLayout>
       <div className="space-y-6">
@@ -165,10 +211,16 @@ export default function ApiDefinitions() {
               Manage API definitions for external integrations
             </p>
           </div>
-          <Button onClick={handleCreate}>
-            <Plus className="h-4 w-4 mr-2" />
-            Add ApiDefinition
-          </Button>
+          <div className="flex gap-2">
+            <Button variant="outline" onClick={csvExport.exportToCSV}>
+              <Download className="h-4 w-4 mr-2" />
+              Export CSV
+            </Button>
+            <Button onClick={handleCreate}>
+              <Plus className="h-4 w-4 mr-2" />
+              Add ApiDefinition
+            </Button>
+          </div>
         </div>
 
         <div className="flex items-center gap-4">
@@ -215,19 +267,34 @@ export default function ApiDefinitions() {
                 }
               />
             ) : (
-              <Table>
+               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead>Name</TableHead>
-                    <TableHead>Category</TableHead>
-                    <TableHead>Method</TableHead>
-                    <TableHead>Base Url</TableHead>
+                    <TableHead className="w-12">
+                      <Checkbox
+                        checked={bulkSelect.isAllSelected}
+                        onCheckedChange={bulkSelect.toggleSelectAll}
+                        aria-label="Select all"
+                      />
+                    </TableHead>
+                    <SortableTableHead column="name" label="Name" sortColumn={sorting.sortColumn} sortDirection={sorting.sortDirection} onSort={sorting.handleSort} />
+                    <SortableTableHead column="category" label="Category" sortColumn={sorting.sortColumn} sortDirection={sorting.sortDirection} onSort={sorting.handleSort} />
+                    <SortableTableHead column="method" label="Method" sortColumn={sorting.sortColumn} sortDirection={sorting.sortDirection} onSort={sorting.handleSort} />
+                    <SortableTableHead column="baseUrl" label="Base URL" sortColumn={sorting.sortColumn} sortDirection={sorting.sortDirection} onSort={sorting.handleSort} />
+                    <SortableTableHead column="pathTemplate" label="Path Template" sortColumn={sorting.sortColumn} sortDirection={sorting.sortDirection} onSort={sorting.handleSort} />
                     <TableHead className="text-right">Actions</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
                   {pagination.paginatedData.map((item) => (
                     <TableRow key={item.apiId}>
+                      <TableCell>
+                        <Checkbox
+                          checked={bulkSelect.isSelected(item.apiId)}
+                          onCheckedChange={() => bulkSelect.toggleSelect(item.apiId)}
+                          aria-label={`Select ${item.name}`}
+                        />
+                      </TableCell>
                       <TableCell className="font-medium">{item.name || "—"}</TableCell>
                       <TableCell className="text-muted-foreground">{item.category || "—"}</TableCell>
                       <TableCell className="text-muted-foreground">{item.method || "—"}</TableCell>
@@ -359,6 +426,22 @@ export default function ApiDefinitions() {
         onConfirm={confirmDelete}
         confirmText="Delete"
         variant="destructive"
+      />
+
+      <ConfirmDialog
+        open={bulkDeleteDialogOpen}
+        onOpenChange={setBulkDeleteDialogOpen}
+        title="Delete Multiple API Definitions"
+        description={`Are you sure you want to delete ${bulkSelect.selectedCount} API definitions? This action cannot be undone.`}
+        onConfirm={handleBulkDelete}
+        confirmText="Delete All"
+        variant="destructive"
+      />
+
+      <BulkActionBar
+        selectedCount={bulkSelect.selectedCount}
+        onClearSelection={bulkSelect.clearSelection}
+        onBulkDelete={() => setBulkDeleteDialogOpen(true)}
       />
     </DashboardLayout>
   );

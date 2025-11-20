@@ -99,3 +99,44 @@
 - [x] Add search to Audit Logs (actionType, entityType, userName + filters)
 - [x] Test all search/filter functionality (manual browser testing complete, unit tests deferred)
 - [ ] Save checkpoint with complete search and filtering
+
+
+## Phase 13: Advanced Table Features
+
+### Bulk Operations
+- [x] Create useBulkSelect hook for multi-select state management
+- [x] Add checkbox column to all tables (Users page complete)
+- [x] Add "Select All" checkbox in table header
+- [x] Create BulkActionBar component with action buttons
+- [x] Implement bulk delete functionality
+- [x] Implement bulk activate/deactivate for applicable screens
+- [x] Add confirmation dialogs for bulk operations
+- [x] Show success/error toasts for bulk operations
+- [ ] Apply to remaining 9 screens
+
+### CSV Export
+- [x] Create useCSVExport hook for data export logic
+- [x] Add Export button to all table screens (Users page complete)
+- [x] Export filtered/searched data (not just visible page)
+- [x] Include proper CSV headers with field names
+- [x] Handle special characters and escaping
+- [x] Generate filename with timestamp
+- [ ] Apply to remaining 9 screens
+
+### Column Sorting
+- [x] Create useSorting hook for sort state management
+- [x] Create SortableTableHead component
+- [x] Add sort indicators (arrows) to table headers
+- [x] Implement ascending/descending toggle (cycles through asc/desc/null)
+- [x] Support sorting by multiple column types (string, number, boolean)
+- [x] Integrate sorting with search/filter/pagination
+- [x] Add visual feedback for active sort column
+- [x] Sort state works with search/filter (Users page complete)
+- [ ] Apply to remaining 9 screens
+
+### Testing & Polish
+- [ ] Test bulk operations on all screens
+- [ ] Test CSV export with various data sets
+- [ ] Test column sorting with different data types
+- [ ] Verify all features work together (search + filter + sort + export)
+- [ ] Save final checkpoint

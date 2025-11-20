@@ -21,6 +21,10 @@ import { usePagination } from "@/hooks/usePagination";
 import TablePagination from "@/components/TablePagination";
 import { useSearch } from "@/hooks/useSearch";
 import SearchBar from "@/components/SearchBar";
+import { useCSVExport } from "@/hooks/useCSVExport";
+import { Download } from "lucide-react";
+import { useSorting } from "@/hooks/useSorting";
+import SortableTableHead from "@/components/SortableTableHead";
 import {
   Select,
   SelectContent,
@@ -51,8 +55,26 @@ export default function AuditLogs() {
     searchFields: ['actionType', 'entityType', 'userId', 'entityId']
   });
   
-  // Pagination on filtered data
-  const pagination = usePagination({ data: search.filteredData, initialPageSize: 10 });
+  // Sorting
+  const sorting = useSorting({ data: search.filteredData });
+  
+  // Pagination on sorted data
+  const pagination = usePagination({ data: sorting.sortedData, initialPageSize: 10 });
+  
+  // CSV Export
+  const csvExport = useCSVExport({
+    data: sorting.sortedData,
+    filename: 'audit_logs',
+    columns: [
+      { key: 'auditId', header: 'Audit ID' },
+      { key: 'actionType', header: 'Action Type' },
+      { key: 'entityType', header: 'Entity Type' },
+      { key: 'userId', header: 'User ID' },
+      { key: 'entityId', header: 'Entity ID' },
+      { key: 'timestamp', header: 'Timestamp' },
+      { key: 'status', header: 'Status' },
+    ],
+  });
   const [loading, setLoading] = useState(true);
 
 
@@ -83,7 +105,10 @@ export default function AuditLogs() {
               View system audit logs
             </p>
           </div>
-          
+          <Button variant="outline" onClick={csvExport.exportToCSV}>
+            <Download className="h-4 w-4 mr-2" />
+            Export CSV
+          </Button>
         </div>
 
         <div className="flex items-center gap-4">
@@ -113,11 +138,10 @@ export default function AuditLogs() {
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead>Timestamp</TableHead>
-                    <TableHead>User Id</TableHead>
-                    <TableHead>Action Type</TableHead>
-                    <TableHead>Status</TableHead>
-                    
+                    <SortableTableHead column="timestamp" label="Timestamp" sortColumn={sorting.sortColumn} sortDirection={sorting.sortDirection} onSort={sorting.handleSort} />
+                    <SortableTableHead column="userId" label="User ID" sortColumn={sorting.sortColumn} sortDirection={sorting.sortDirection} onSort={sorting.handleSort} />
+                    <SortableTableHead column="actionType" label="Action Type" sortColumn={sorting.sortColumn} sortDirection={sorting.sortDirection} onSort={sorting.handleSort} />
+                    <SortableTableHead column="status" label="Status" sortColumn={sorting.sortColumn} sortDirection={sorting.sortDirection} onSort={sorting.handleSort} />
                   </TableRow>
                 </TableHeader>
                 <TableBody>

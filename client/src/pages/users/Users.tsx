@@ -33,6 +33,13 @@ import { usePagination } from "@/hooks/usePagination";
 import TablePagination from "@/components/TablePagination";
 import { useSearch } from "@/hooks/useSearch";
 import SearchBar from "@/components/SearchBar";
+import { useBulkSelect } from "@/hooks/useBulkSelect";
+import BulkActionBar from "@/components/BulkActionBar";
+import { Checkbox } from "@/components/ui/checkbox";
+import { useCSVExport } from "@/hooks/useCSVExport";
+import { Download } from "lucide-react";
+import { useSorting } from "@/hooks/useSorting";
+import SortableTableHead from "@/components/SortableTableHead";
 import {
   Select,
   SelectContent,
@@ -64,13 +71,38 @@ export default function Users() {
     },
   });
   
-  // Pagination on filtered data
-  const pagination = usePagination({ data: search.filteredData, initialPageSize: 10 });
+  // Sorting
+  const sorting = useSorting({ data: search.filteredData });
+  
+  // Pagination on sorted data
+  const pagination = usePagination({ data: sorting.sortedData, initialPageSize: 10 });
+  
+  // Bulk selection
+  const bulkSelect = useBulkSelect({
+    data: pagination.paginatedData,
+    getItemId: (item) => item.userId,
+  });
+  
+  // CSV Export (export sorted data)
+  const csvExport = useCSVExport({
+    data: sorting.sortedData,
+    filename: 'users',
+    columns: [
+      { key: 'userId', header: 'User ID' },
+      { key: 'username', header: 'Username' },
+      { key: 'email', header: 'Email' },
+      { key: 'fullName', header: 'Full Name' },
+      { key: 'isActive', header: 'Is Active' },
+    ],
+  });
   const [loading, setLoading] = useState(true);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [editingUser, setEditingUser] = useState<User | null>(null);
   const [deletingUser, setDeletingUser] = useState<User | null>(null);
+  const [bulkDeleteDialogOpen, setBulkDeleteDialogOpen] = useState(false);
+  const [bulkActivateDialogOpen, setBulkActivateDialogOpen] = useState(false);
+  const [bulkDeactivateDialogOpen, setBulkDeactivateDialogOpen] = useState(false);
   const [formData, setFormData] = useState({
     username: "",
     email: "",
@@ -151,6 +183,55 @@ export default function Users() {
     }
   };
 
+  const handleBulkDelete = async () => {
+    try {
+      await Promise.all(
+        bulkSelect.selectedItems.map((item) => api.users.delete(item.userId))
+      );
+      toast.success(`${bulkSelect.selectedCount} users deleted successfully`);
+      setBulkDeleteDialogOpen(false);
+      bulkSelect.clearSelection();
+      loadData();
+    } catch (error) {
+      console.error("Error deleting users:", error);
+      toast.error("Failed to delete users");
+    }
+  };
+
+  const handleBulkActivate = async () => {
+    try {
+      await Promise.all(
+        bulkSelect.selectedItems.map((item) =>
+          api.users.update(item.userId, { ...item, isActive: true })
+        )
+      );
+      toast.success(`${bulkSelect.selectedCount} users activated successfully`);
+      setBulkActivateDialogOpen(false);
+      bulkSelect.clearSelection();
+      loadData();
+    } catch (error) {
+      console.error("Error activating users:", error);
+      toast.error("Failed to activate users");
+    }
+  };
+
+  const handleBulkDeactivate = async () => {
+    try {
+      await Promise.all(
+        bulkSelect.selectedItems.map((item) =>
+          api.users.update(item.userId, { ...item, isActive: false })
+        )
+      );
+      toast.success(`${bulkSelect.selectedCount} users deactivated successfully`);
+      setBulkDeactivateDialogOpen(false);
+      bulkSelect.clearSelection();
+      loadData();
+    } catch (error) {
+      console.error("Error deactivating users:", error);
+      toast.error("Failed to deactivate users");
+    }
+  };
+
   return (
     <DashboardLayout>
       <div className="space-y-6">
@@ -161,10 +242,16 @@ export default function Users() {
               Manage user accounts and permissions
             </p>
           </div>
-          <Button onClick={handleCreate}>
-            <Plus className="h-4 w-4 mr-2" />
-            Add User
-          </Button>
+          <div className="flex gap-2">
+            <Button variant="outline" onClick={csvExport.exportToCSV}>
+              <Download className="h-4 w-4 mr-2" />
+              Export CSV
+            </Button>
+            <Button onClick={handleCreate}>
+              <Plus className="h-4 w-4 mr-2" />
+              Add User
+            </Button>
+          </div>
         </div>
 
         <div className="flex items-center gap-4">
@@ -212,16 +299,54 @@ export default function Users() {
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead>Username</TableHead>
-                    <TableHead>Email</TableHead>
-                    <TableHead>Full Name</TableHead>
-                    <TableHead>Is Active</TableHead>
+                    <TableHead className="w-12">
+                      <Checkbox
+                        checked={bulkSelect.isAllSelected}
+                        onCheckedChange={bulkSelect.toggleSelectAll}
+                        aria-label="Select all"
+                      />
+                    </TableHead>
+                    <SortableTableHead
+                      column="username"
+                      label="Username"
+                      sortColumn={sorting.sortColumn}
+                      sortDirection={sorting.sortDirection}
+                      onSort={sorting.handleSort}
+                    />
+                    <SortableTableHead
+                      column="email"
+                      label="Email"
+                      sortColumn={sorting.sortColumn}
+                      sortDirection={sorting.sortDirection}
+                      onSort={sorting.handleSort}
+                    />
+                    <SortableTableHead
+                      column="fullName"
+                      label="Full Name"
+                      sortColumn={sorting.sortColumn}
+                      sortDirection={sorting.sortDirection}
+                      onSort={sorting.handleSort}
+                    />
+                    <SortableTableHead
+                      column="isActive"
+                      label="Is Active"
+                      sortColumn={sorting.sortColumn}
+                      sortDirection={sorting.sortDirection}
+                      onSort={sorting.handleSort}
+                    />
                     <TableHead className="text-right">Actions</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
                   {pagination.paginatedData.map((item) => (
                     <TableRow key={item.userId}>
+                      <TableCell>
+                        <Checkbox
+                          checked={bulkSelect.isSelected(item.userId)}
+                          onCheckedChange={() => bulkSelect.toggleSelect(item.userId)}
+                          aria-label={`Select ${item.username}`}
+                        />
+                      </TableCell>
                       <TableCell className="font-medium">{item.username || "—"}</TableCell>
                       <TableCell className="text-muted-foreground">{item.email || "—"}</TableCell>
                       <TableCell className="text-muted-foreground">{item.fullName || "—"}</TableCell>
@@ -340,6 +465,42 @@ export default function Users() {
         onConfirm={confirmDelete}
         confirmText="Delete"
         variant="destructive"
+      />
+
+      <ConfirmDialog
+        open={bulkDeleteDialogOpen}
+        onOpenChange={setBulkDeleteDialogOpen}
+        title="Delete Multiple Users"
+        description={`Are you sure you want to delete ${bulkSelect.selectedCount} users? This action cannot be undone.`}
+        onConfirm={handleBulkDelete}
+        confirmText="Delete All"
+        variant="destructive"
+      />
+
+      <ConfirmDialog
+        open={bulkActivateDialogOpen}
+        onOpenChange={setBulkActivateDialogOpen}
+        title="Activate Multiple Users"
+        description={`Are you sure you want to activate ${bulkSelect.selectedCount} users?`}
+        onConfirm={handleBulkActivate}
+        confirmText="Activate All"
+      />
+
+      <ConfirmDialog
+        open={bulkDeactivateDialogOpen}
+        onOpenChange={setBulkDeactivateDialogOpen}
+        title="Deactivate Multiple Users"
+        description={`Are you sure you want to deactivate ${bulkSelect.selectedCount} users?`}
+        onConfirm={handleBulkDeactivate}
+        confirmText="Deactivate All"
+      />
+
+      <BulkActionBar
+        selectedCount={bulkSelect.selectedCount}
+        onClearSelection={bulkSelect.clearSelection}
+        onBulkDelete={() => setBulkDeleteDialogOpen(true)}
+        onBulkActivate={() => setBulkActivateDialogOpen(true)}
+        onBulkDeactivate={() => setBulkDeactivateDialogOpen(true)}
       />
     </DashboardLayout>
   );

@@ -33,6 +33,13 @@ import { usePagination } from "@/hooks/usePagination";
 import TablePagination from "@/components/TablePagination";
 import { useSearch } from "@/hooks/useSearch";
 import SearchBar from "@/components/SearchBar";
+import { useBulkSelect } from "@/hooks/useBulkSelect";
+import BulkActionBar from "@/components/BulkActionBar";
+import { Checkbox } from "@/components/ui/checkbox";
+import { useCSVExport } from "@/hooks/useCSVExport";
+import { Download } from "lucide-react";
+import { useSorting } from "@/hooks/useSorting";
+import SortableTableHead from "@/components/SortableTableHead";
 
 interface Role {
   roleId: number;
@@ -49,13 +56,34 @@ export default function Roles() {
     searchFields: ['name', 'description'],
   });
   
-  // Pagination on filtered data
-  const pagination = usePagination({ data: search.filteredData, initialPageSize: 10 });
+  // Sorting
+  const sorting = useSorting({ data: search.filteredData });
+  
+  // Pagination on sorted data
+  const pagination = usePagination({ data: sorting.sortedData, initialPageSize: 10 });
+  
+  // Bulk selection
+  const bulkSelect = useBulkSelect({
+    data: pagination.paginatedData,
+    getItemId: (item) => item.roleId,
+  });
+  
+  // CSV Export
+  const csvExport = useCSVExport({
+    data: sorting.sortedData,
+    filename: 'roles',
+    columns: [
+      { key: 'roleId', header: 'Role ID' },
+      { key: 'name', header: 'Name' },
+      { key: 'description', header: 'Description' },
+    ],
+  });
   const [loading, setLoading] = useState(true);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [editingRole, setEditingRole] = useState<Role | null>(null);
   const [deletingRole, setDeletingRole] = useState<Role | null>(null);
+  const [bulkDeleteDialogOpen, setBulkDeleteDialogOpen] = useState(false);
   const [formData, setFormData] = useState({
     name: "",
     description: ""
@@ -130,6 +158,21 @@ export default function Roles() {
     }
   };
 
+  const handleBulkDelete = async () => {
+    try {
+      await Promise.all(
+        bulkSelect.selectedItems.map((item) => api.roles.delete(item.roleId))
+      );
+      toast.success(`${bulkSelect.selectedCount} roles deleted successfully`);
+      setBulkDeleteDialogOpen(false);
+      bulkSelect.clearSelection();
+      loadData();
+    } catch (error) {
+      console.error("Error deleting roles:", error);
+      toast.error("Failed to delete roles");
+    }
+  };
+
   return (
     <DashboardLayout>
       <div className="space-y-6">
@@ -140,10 +183,16 @@ export default function Roles() {
               Manage user roles and permissions
             </p>
           </div>
-          <Button onClick={handleCreate}>
-            <Plus className="h-4 w-4 mr-2" />
-            Add Role
-          </Button>
+          <div className="flex gap-2">
+            <Button variant="outline" onClick={csvExport.exportToCSV}>
+              <Download className="h-4 w-4 mr-2" />
+              Export CSV
+            </Button>
+            <Button onClick={handleCreate}>
+              <Plus className="h-4 w-4 mr-2" />
+              Add Role
+            </Button>
+          </div>
         </div>
 
         <div className="flex items-center gap-4">
@@ -178,14 +227,40 @@ export default function Roles() {
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead>Name</TableHead>
-                    <TableHead>Description</TableHead>
+                    <TableHead className="w-12">
+                      <Checkbox
+                        checked={bulkSelect.isAllSelected}
+                        onCheckedChange={bulkSelect.toggleSelectAll}
+                        aria-label="Select all"
+                      />
+                    </TableHead>
+                    <SortableTableHead
+                      column="name"
+                      label="Name"
+                      sortColumn={sorting.sortColumn}
+                      sortDirection={sorting.sortDirection}
+                      onSort={sorting.handleSort}
+                    />
+                    <SortableTableHead
+                      column="description"
+                      label="Description"
+                      sortColumn={sorting.sortColumn}
+                      sortDirection={sorting.sortDirection}
+                      onSort={sorting.handleSort}
+                    />
                     <TableHead className="text-right">Actions</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
                   {pagination.paginatedData.map((item) => (
                     <TableRow key={item.roleId}>
+                      <TableCell>
+                        <Checkbox
+                          checked={bulkSelect.isSelected(item.roleId)}
+                          onCheckedChange={() => bulkSelect.toggleSelect(item.roleId)}
+                          aria-label={`Select ${item.name}`}
+                        />
+                      </TableCell>
                       <TableCell className="font-medium">{item.name || "—"}</TableCell>
                       <TableCell className="text-muted-foreground">{item.description || "—"}</TableCell>
                       <TableCell className="text-right">
@@ -280,6 +355,22 @@ export default function Roles() {
         onConfirm={confirmDelete}
         confirmText="Delete"
         variant="destructive"
+      />
+
+      <ConfirmDialog
+        open={bulkDeleteDialogOpen}
+        onOpenChange={setBulkDeleteDialogOpen}
+        title="Delete Multiple Roles"
+        description={`Are you sure you want to delete ${bulkSelect.selectedCount} roles? This action cannot be undone.`}
+        onConfirm={handleBulkDelete}
+        confirmText="Delete All"
+        variant="destructive"
+      />
+
+      <BulkActionBar
+        selectedCount={bulkSelect.selectedCount}
+        onClearSelection={bulkSelect.clearSelection}
+        onBulkDelete={() => setBulkDeleteDialogOpen(true)}
       />
     </DashboardLayout>
   );
