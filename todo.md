@@ -506,3 +506,45 @@
 - [ ] Verify soft delete works correctly
 - [ ] Verify authorization works on all endpoints
 - [ ] Save final checkpoint
+
+
+## Phase 22: Database Migration and Testing
+
+### Database Migration
+- [x] Check PostgreSQL database connection
+- [x] Apply SQL migration script for Tool, Prompt, Workflow tables
+- [x] Verify tables created with correct schema
+- [x] Verify indexes created
+- [x] Verify seed data inserted
+
+### Endpoint Testing
+- [ ] Test Tool CRUD endpoints (GET all, GET by ID, POST, PUT, DELETE)
+- [ ] Test Tool activate/deactivate endpoints
+- [ ] Test Prompt CRUD endpoints (GET all, GET by ID, POST, PUT, DELETE)
+- [ ] Test Prompt activate/deactivate endpoints
+- [ ] Test Workflow CRUD endpoints (GET all, GET by ID, POST, PUT, DELETE)
+- [ ] Test Workflow activate/deactivate endpoints
+
+## Phase 23: Three-Tier Assignment Architecture
+
+### Design
+- [ ] Design ScopeType enum (Global, Facility, User)
+- [ ] Design assignment table structure
+- [ ] Design permission model for scoped access
+- [ ] Document three-tier architecture patterns
+
+### Implementation
+- [ ] Add ScopeType enum to Domain
+- [ ] Create ToolAssignment entity (Tool → Facility/User mapping)
+- [ ] Create PromptAssignment entity (Prompt → Facility/User mapping)
+- [ ] Create WorkflowAssignment entity (Workflow → Facility/User mapping)
+- [ ] Update Tool/Prompt/Workflow services with scope-aware queries
+- [ ] Create assignment management endpoints
+- [ ] Update authorization logic to check scope permissions
+
+### Testing
+- [ ] Test Global scope (accessible to all)
+- [ ] Test Facility scope (accessible only to facility users)
+- [ ] Test User scope (accessible only to specific user)
+- [ ] Test permission denial scenarios
+- [ ] Save final checkpoint
