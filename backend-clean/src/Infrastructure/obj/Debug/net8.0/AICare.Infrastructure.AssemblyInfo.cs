@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("AICare.Infrastructure")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+8a487d9193f928e20f02803f6933c41eb698b228")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+b73863635213e93952ec760a1277d6c8dd5f03c2")]
 [assembly: System.Reflection.AssemblyProductAttribute("AICare.Infrastructure")]
 [assembly: System.Reflection.AssemblyTitleAttribute("AICare.Infrastructure")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

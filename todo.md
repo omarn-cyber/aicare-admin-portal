@@ -518,7 +518,10 @@
 - [x] Verify seed data inserted
 
 ### Endpoint Testing
-- [ ] Test Tool CRUD endpoints (GET all, GET by ID, POST, PUT, DELETE)
+- [x] Test Tool GET all endpoint (3 records returned)
+- [x] Test Tool POST endpoint (create new tool)
+- [ ] Test Tool PUT endpoint (update tool)
+- [ ] Test Tool DELETE endpoint (soft delete)
 - [ ] Test Tool activate/deactivate endpoints
 - [ ] Test Prompt CRUD endpoints (GET all, GET by ID, POST, PUT, DELETE)
 - [ ] Test Prompt activate/deactivate endpoints
@@ -548,3 +551,18 @@
 - [ ] Test User scope (accessible only to specific user)
 - [ ] Test permission denial scenarios
 - [ ] Save final checkpoint
+
+
+## Phase 24: Fix Database Schema Issues
+
+### Users Table Schema Fix
+- [x] Create migration script to add FirstName and LastName columns
+- [x] Migrate data from FullName to FirstName/LastName
+- [x] Make FacilityId nullable
+- [ ] Test login endpoint with updated schema
+
+### PostgreSQL Query Issue Fix
+- [x] Check PostgreSQL search_path
+- [x] Grant explicit permissions on Tools, Prompts, Workflows tables
+- [x] Verify table ownership
+- [x] Test GET /api/tools endpoint successfully

@@ -1,6 +1,9 @@
 using AICare.API.Extensions;
 using Serilog;
 
+// Enable legacy timestamp behavior for Npgsql (use timestamp without time zone)
+AppContext.SetSwitch("Npgsql.EnableLegacyTimestampBehavior", true);
+
 var builder = WebApplication.CreateBuilder(args);
 
 // Configure Serilog
