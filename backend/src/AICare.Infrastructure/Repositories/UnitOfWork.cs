@@ -24,11 +24,11 @@ public class UnitOfWork : IUnitOfWork
         Tools = new Repository<Tool>(_context);
         Workflows = new Repository<Workflow>(_context);
         WorkflowAssignments = new Repository<WorkflowAssignment>(_context);
-        AuditLogs = new Repository<AuditLog>(_context);
-        IntegrationLogs = new Repository<IntegrationLog>(_context);
+        AuditLogs = new LogRepository<AuditLog>(_context);
+        IntegrationLogs = new LogRepository<IntegrationLog>(_context);
         AIProviders = new Repository<AIProvider>(_context);
         AIQuotas = new Repository<AIQuota>(_context);
-        TokenUsageLogs = new Repository<TokenUsageLog>(_context);
+        TokenUsageLogs = new LogRepository<TokenUsageLog>(_context);
     }
 
     public IRepository<User> Users { get; }
@@ -42,15 +42,30 @@ public class UnitOfWork : IUnitOfWork
     public IRepository<Tool> Tools { get; }
     public IRepository<Workflow> Workflows { get; }
     public IRepository<WorkflowAssignment> WorkflowAssignments { get; }
-    public IRepository<AuditLog> AuditLogs { get; }
-    public IRepository<IntegrationLog> IntegrationLogs { get; }
+    public ILogRepository<AuditLog> AuditLogs { get; }
+    public ILogRepository<IntegrationLog> IntegrationLogs { get; }
     public IRepository<AIProvider> AIProviders { get; }
     public IRepository<AIQuota> AIQuotas { get; }
-    public IRepository<TokenUsageLog> TokenUsageLogs { get; }
+    public ILogRepository<TokenUsageLog> TokenUsageLogs { get; }
 
     public async Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
     {
         return await _context.SaveChangesAsync(cancellationToken);
+    }
+
+    public async Task BeginTransactionAsync(CancellationToken cancellationToken = default)
+    {
+        await _context.Database.BeginTransactionAsync(cancellationToken);
+    }
+
+    public async Task CommitTransactionAsync(CancellationToken cancellationToken = default)
+    {
+        await _context.Database.CommitTransactionAsync(cancellationToken);
+    }
+
+    public async Task RollbackTransactionAsync(CancellationToken cancellationToken = default)
+    {
+        await _context.Database.RollbackTransactionAsync(cancellationToken);
     }
 
     public void Dispose()

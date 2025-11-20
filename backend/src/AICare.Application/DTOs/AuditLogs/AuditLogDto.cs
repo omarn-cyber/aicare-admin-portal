@@ -1,3 +1,4 @@
+using AICare.Domain.Enums;
 namespace AICare.Application.DTOs.AuditLogs;
 
 /// <summary>

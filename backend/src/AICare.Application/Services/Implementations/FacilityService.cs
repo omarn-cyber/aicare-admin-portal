@@ -97,7 +97,7 @@ public class FacilityService : IFacilityService
 
         facility.UpdatedAt = DateTime.UtcNow;
 
-        _unitOfWork.Facilities.Update(facility);
+        _unitOfWork.Facilities.UpdateAsync(facility);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
         return _mapper.Map<FacilityDto>(facility);
@@ -109,7 +109,7 @@ public class FacilityService : IFacilityService
         if (facility == null)
             return false;
 
-        _unitOfWork.Facilities.Delete(facility);
+        _unitOfWork.Facilities.DeleteAsync(facility);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
         return true;

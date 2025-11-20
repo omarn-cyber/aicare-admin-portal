@@ -80,7 +80,7 @@ public class WorkflowAssignmentService : IWorkflowAssignmentService
         if (updateDto.AssignedAt.HasValue)
             entity.AssignedAt = updateDto.AssignedAt.Value;
 
-        _unitOfWork.WorkflowAssignments.Update(entity);
+        _unitOfWork.WorkflowAssignments.UpdateAsync(entity);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
         return _mapper.Map<WorkflowAssignmentDto>(entity);
@@ -92,7 +92,7 @@ public class WorkflowAssignmentService : IWorkflowAssignmentService
         if (entity == null)
             return false;
 
-        _unitOfWork.WorkflowAssignments.Delete(entity);
+        _unitOfWork.WorkflowAssignments.DeleteAsync(entity);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
         return true;

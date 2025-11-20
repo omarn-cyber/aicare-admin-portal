@@ -78,11 +78,11 @@ public class ToolService : IToolService
         if (updateDto.Description != null)
             entity.Description = updateDto.Description;
         if (updateDto.FunctionSchema != null)
-            entity.FunctionSchema = updateDto.FunctionSchema;
+            entity.Config = updateDto.FunctionSchema;
         if (updateDto.IsActive.HasValue)
             entity.IsActive = updateDto.IsActive.Value;
 
-        _unitOfWork.Tools.Update(entity);
+        _unitOfWork.Tools.UpdateAsync(entity);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
         return _mapper.Map<ToolDto>(entity);
@@ -94,7 +94,7 @@ public class ToolService : IToolService
         if (entity == null)
             return false;
 
-        _unitOfWork.Tools.Delete(entity);
+        _unitOfWork.Tools.DeleteAsync(entity);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
         return true;

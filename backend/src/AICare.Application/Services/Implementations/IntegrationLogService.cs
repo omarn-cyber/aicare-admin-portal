@@ -88,7 +88,7 @@ public class IntegrationLogService : IIntegrationLogService
         if (updateDto.Timestamp.HasValue)
             entity.Timestamp = updateDto.Timestamp.Value;
 
-        _unitOfWork.IntegrationLogs.Update(entity);
+        _unitOfWork.IntegrationLogs.UpdateAsync(entity);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
         return _mapper.Map<IntegrationLogDto>(entity);
@@ -100,7 +100,7 @@ public class IntegrationLogService : IIntegrationLogService
         if (entity == null)
             return false;
 
-        _unitOfWork.IntegrationLogs.Delete(entity);
+        _unitOfWork.IntegrationLogs.DeleteAsync(entity);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
         return true;

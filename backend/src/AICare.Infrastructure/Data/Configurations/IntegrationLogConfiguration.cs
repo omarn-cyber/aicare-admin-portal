@@ -8,27 +8,27 @@ public class IntegrationLogConfiguration : IEntityTypeConfiguration<IntegrationL
 {
     public void Configure(EntityTypeBuilder<IntegrationLog> builder)
     {
-        builder.ToTable("integration_logs");
+        builder.ToTable("IntegrationLogs");
 
+        // Primary key
         builder.HasKey(e => e.Id);
         builder.Property(e => e.Id).ValueGeneratedOnAdd();
 
+        // External identifier
         builder.HasIndex(e => e.LogId).IsUnique();
         builder.Property(e => e.LogId).IsRequired();
 
-        builder.Property(e => e.ProfileId).IsRequired();
-        builder.Property(e => e.ApiDefinitionId).IsRequired();
-        builder.Property(e => e.RequestPayload).HasColumnType("text");
-        builder.Property(e => e.ResponsePayload).HasColumnType("text");
-        builder.Property(e => e.StatusCode).IsRequired();
-        builder.Property(e => e.IsSuccess).IsRequired();
-        builder.Property(e => e.ErrorMessage).HasColumnType("text");
-        builder.Property(e => e.ExecutionTime).IsRequired();
+        builder.Property(e => e.ProfileId);
+        builder.Property(e => e.CorrelationId).IsRequired();
+        builder.Property(e => e.ActionType).IsRequired().HasMaxLength(500);
+        builder.Property(e => e.Request);
+        builder.Property(e => e.Response);
+        builder.Property(e => e.StatusCode);
+        builder.Property(e => e.Duration).IsRequired();
+        builder.Property(e => e.Success).IsRequired();
+        builder.Property(e => e.ErrorMessage);
         builder.Property(e => e.Timestamp).IsRequired();
-
-        builder.HasIndex(e => e.ProfileId);
-        builder.HasIndex(e => e.ApiDefinitionId);
-        builder.HasIndex(e => e.IsSuccess);
-        builder.HasIndex(e => e.Timestamp);
+        builder.Property(e => e.UserId);
+        builder.Property(e => e.FacilityId);
     }
 }

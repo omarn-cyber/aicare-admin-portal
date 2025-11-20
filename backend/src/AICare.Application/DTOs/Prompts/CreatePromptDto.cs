@@ -5,11 +5,11 @@ namespace AICare.Application.DTOs.Prompts;
 /// </summary>
 public class CreatePromptDto
 {
-    public Guid? FacilityId { get; set; };
+    public Guid? FacilityId { get; set; }
     public string Name { get; set; } = string.Empty;
-    public string? Description { get; set; };
+    public string? Description { get; set; }
     public string PromptText { get; set; } = string.Empty;
     public string Language { get; set; } = string.Empty;
-    public string Version { get; set; };
-    public bool IsActive { get; set; };
+    public string Version { get; set; }
+    public bool IsActive { get; set; }
 }

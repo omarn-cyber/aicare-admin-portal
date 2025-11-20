@@ -8,22 +8,20 @@ public class WorkflowConfiguration : IEntityTypeConfiguration<Workflow>
 {
     public void Configure(EntityTypeBuilder<Workflow> builder)
     {
-        builder.ToTable("workflows");
+        builder.ToTable("Workflows");
 
+        // Primary key
         builder.HasKey(e => e.Id);
         builder.Property(e => e.Id).ValueGeneratedOnAdd();
 
+        // External identifier
         builder.HasIndex(e => e.WorkflowId).IsUnique();
         builder.Property(e => e.WorkflowId).IsRequired();
 
-        builder.Property(e => e.Name).IsRequired().HasMaxLength(200);
-        builder.Property(e => e.Description).HasMaxLength(500);
-        builder.Property(e => e.Steps).IsRequired().HasColumnType("text");
-        builder.Property(e => e.IsActive).IsRequired();
-        builder.Property(e => e.CreatedAt).IsRequired();
-
-        builder.HasIndex(e => e.FacilityId);
-        builder.HasIndex(e => e.Name);
-        builder.HasIndex(e => e.IsActive);
+        builder.Property(e => e.FacilityId);
+        builder.Property(e => e.Name).IsRequired().HasMaxLength(500);
+        builder.Property(e => e.Description);
+        builder.Property(e => e.Definition);
+        builder.Property(e => e.Category);
     }
 }

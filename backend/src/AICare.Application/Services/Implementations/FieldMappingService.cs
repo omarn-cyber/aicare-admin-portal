@@ -84,7 +84,7 @@ public class FieldMappingService : IFieldMappingService
         if (updateDto.IsRequired.HasValue)
             entity.IsRequired = updateDto.IsRequired.Value;
 
-        _unitOfWork.FieldMappings.Update(entity);
+        _unitOfWork.FieldMappings.UpdateAsync(entity);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
         return _mapper.Map<FieldMappingDto>(entity);
@@ -96,7 +96,7 @@ public class FieldMappingService : IFieldMappingService
         if (entity == null)
             return false;
 
-        _unitOfWork.FieldMappings.Delete(entity);
+        _unitOfWork.FieldMappings.DeleteAsync(entity);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
         return true;

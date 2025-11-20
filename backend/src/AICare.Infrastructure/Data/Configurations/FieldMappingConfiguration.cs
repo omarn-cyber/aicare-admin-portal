@@ -8,27 +8,21 @@ public class FieldMappingConfiguration : IEntityTypeConfiguration<FieldMapping>
 {
     public void Configure(EntityTypeBuilder<FieldMapping> builder)
     {
-        builder.ToTable("field_mappings");
+        builder.ToTable("FieldMappings");
 
+        // Primary key
         builder.HasKey(e => e.Id);
         builder.Property(e => e.Id).ValueGeneratedOnAdd();
 
+        // External identifier
         builder.HasIndex(e => e.MappingId).IsUnique();
         builder.Property(e => e.MappingId).IsRequired();
 
         builder.Property(e => e.ProfileId).IsRequired();
-        builder.Property(e => e.SourceField).IsRequired().HasMaxLength(200);
-        builder.Property(e => e.TargetField).IsRequired().HasMaxLength(200);
-        builder.Property(e => e.TransformationRule).HasColumnType("text");
-        builder.Property(e => e.IsRequired).IsRequired();
-
-        builder.HasIndex(e => e.ProfileId);
-        builder.HasIndex(e => new { e.ProfileId, e.SourceField });
-
-        builder.HasOne<IntegrationProfile>()
-            .WithMany()
-            .HasForeignKey(e => e.ProfileId)
-            .HasPrincipalKey(p => p.ProfileId)
-            .OnDelete(DeleteBehavior.Cascade);
+        builder.Property(e => e.SourceField).IsRequired().HasMaxLength(500);
+        builder.Property(e => e.TargetField).IsRequired().HasMaxLength(500);
+        builder.Property(e => e.Transformation);
+        builder.Property(e => e.Required).IsRequired();
+        builder.Property(e => e.DefaultValue);
     }
 }

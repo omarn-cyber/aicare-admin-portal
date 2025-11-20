@@ -19,11 +19,11 @@ public interface IUnitOfWork : IDisposable
     IRepository<Tool> Tools { get; }
     IRepository<Workflow> Workflows { get; }
     IRepository<WorkflowAssignment> WorkflowAssignments { get; }
-    IRepository<AuditLog> AuditLogs { get; }
-    IRepository<IntegrationLog> IntegrationLogs { get; }
+    ILogRepository<AuditLog> AuditLogs { get; }
+    ILogRepository<IntegrationLog> IntegrationLogs { get; }
     IRepository<AIProvider> AIProviders { get; }
     IRepository<AIQuota> AIQuotas { get; }
-    IRepository<TokenUsageLog> TokenUsageLogs { get; }
+    ILogRepository<TokenUsageLog> TokenUsageLogs { get; }
 
     /// <summary>
     /// Save all changes to the database

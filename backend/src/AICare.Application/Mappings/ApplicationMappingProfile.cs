@@ -66,21 +66,30 @@ public class ApplicationMappingProfile : Profile
             .ForAllMembers(opts => opts.Condition((src, dest, srcMember) => srcMember != null));
 
         // Prompt mappings
-        CreateMap<Prompt, PromptDto>();
-        CreateMap<CreatePromptDto, Prompt>();
+        CreateMap<Prompt, PromptDto>()
+            .ForMember(dest => dest.PromptText, opt => opt.MapFrom(src => src.Content));
+        CreateMap<CreatePromptDto, Prompt>()
+            .ForMember(dest => dest.Content, opt => opt.MapFrom(src => src.PromptText));
         CreateMap<UpdatePromptDto, Prompt>()
+            .ForMember(dest => dest.Content, opt => opt.MapFrom(src => src.PromptText))
             .ForAllMembers(opts => opts.Condition((src, dest, srcMember) => srcMember != null));
 
         // Tool mappings
-        CreateMap<Tool, ToolDto>();
-        CreateMap<CreateToolDto, Tool>();
+        CreateMap<Tool, ToolDto>()
+            .ForMember(dest => dest.FunctionSchema, opt => opt.MapFrom(src => src.Config));
+        CreateMap<CreateToolDto, Tool>()
+            .ForMember(dest => dest.Config, opt => opt.MapFrom(src => src.FunctionSchema));
         CreateMap<UpdateToolDto, Tool>()
+            .ForMember(dest => dest.Config, opt => opt.MapFrom(src => src.FunctionSchema))
             .ForAllMembers(opts => opts.Condition((src, dest, srcMember) => srcMember != null));
 
         // Workflow mappings
-        CreateMap<Workflow, WorkflowDto>();
-        CreateMap<CreateWorkflowDto, Workflow>();
+        CreateMap<Workflow, WorkflowDto>()
+            .ForMember(dest => dest.Steps, opt => opt.MapFrom(src => src.Description));
+        CreateMap<CreateWorkflowDto, Workflow>()
+            .ForMember(dest => dest.Description, opt => opt.MapFrom(src => src.Steps));
         CreateMap<UpdateWorkflowDto, Workflow>()
+            .ForMember(dest => dest.Description, opt => opt.MapFrom(src => src.Steps))
             .ForAllMembers(opts => opts.Condition((src, dest, srcMember) => srcMember != null));
 
         // WorkflowAssignment mappings
@@ -102,15 +111,33 @@ public class ApplicationMappingProfile : Profile
             .ForAllMembers(opts => opts.Condition((src, dest, srcMember) => srcMember != null));
 
         // AIProvider mappings
-        CreateMap<AIProvider, AIProviderDto>();
-        CreateMap<CreateAIProviderDto, AIProvider>();
+        CreateMap<AIProvider, AIProviderDto>()
+            .ForMember(dest => dest.ProviderName, opt => opt.MapFrom(src => src.Name))
+            .ForMember(dest => dest.ApiKey, opt => opt.MapFrom(src => src.ApiKeyEncrypted));
+        CreateMap<CreateAIProviderDto, AIProvider>()
+            .ForMember(dest => dest.Name, opt => opt.MapFrom(src => src.ProviderName))
+            .ForMember(dest => dest.ApiKeyEncrypted, opt => opt.MapFrom(src => src.ApiKey));
         CreateMap<UpdateAIProviderDto, AIProvider>()
+            .ForMember(dest => dest.Name, opt => opt.MapFrom(src => src.ProviderName))
+            .ForMember(dest => dest.ApiKeyEncrypted, opt => opt.MapFrom(src => src.ApiKey))
             .ForAllMembers(opts => opts.Condition((src, dest, srcMember) => srcMember != null));
 
         // AIQuota mappings
-        CreateMap<AIQuota, AIQuotaDto>();
-        CreateMap<CreateAIQuotaDto, AIQuota>();
+        CreateMap<AIQuota, AIQuotaDto>()
+            .ForMember(dest => dest.TokenLimit, opt => opt.MapFrom(src => src.MaxTokens))
+            .ForMember(dest => dest.TokensUsed, opt => opt.MapFrom(src => src.UsedTokens))
+            .ForMember(dest => dest.ResetPeriod, opt => opt.MapFrom(src => src.QuotaType))
+            .ForMember(dest => dest.LastReset, opt => opt.MapFrom(src => src.ResetAt));
+        CreateMap<CreateAIQuotaDto, AIQuota>()
+            .ForMember(dest => dest.MaxTokens, opt => opt.MapFrom(src => src.TokenLimit))
+            .ForMember(dest => dest.UsedTokens, opt => opt.MapFrom(src => src.TokensUsed))
+            .ForMember(dest => dest.QuotaType, opt => opt.MapFrom(src => src.ResetPeriod))
+            .ForMember(dest => dest.ResetAt, opt => opt.MapFrom(src => src.LastReset));
         CreateMap<UpdateAIQuotaDto, AIQuota>()
+            .ForMember(dest => dest.MaxTokens, opt => opt.MapFrom(src => src.TokenLimit))
+            .ForMember(dest => dest.UsedTokens, opt => opt.MapFrom(src => src.TokensUsed))
+            .ForMember(dest => dest.QuotaType, opt => opt.MapFrom(src => src.ResetPeriod))
+            .ForMember(dest => dest.ResetAt, opt => opt.MapFrom(src => src.LastReset))
             .ForAllMembers(opts => opts.Condition((src, dest, srcMember) => srcMember != null));
 
         // TokenUsageLog mappings

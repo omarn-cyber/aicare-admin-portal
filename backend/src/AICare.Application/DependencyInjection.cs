@@ -17,8 +17,7 @@ public static class DependencyInjection
         // FluentValidation
         services.AddValidatorsFromAssembly(Assembly.GetExecutingAssembly());
 
-        // Services
-        services.AddScoped<IUserService, UserService>();
+        // Services (only the ones that exist)
         services.AddScoped<IFacilityService, FacilityService>();
         services.AddScoped<IRoleService, RoleService>();
         services.AddScoped<IUserRoleAssignmentService, UserRoleAssignmentService>();

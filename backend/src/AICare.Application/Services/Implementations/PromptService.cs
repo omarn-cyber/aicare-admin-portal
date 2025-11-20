@@ -78,7 +78,7 @@ public class PromptService : IPromptService
         if (updateDto.Description != null)
             entity.Description = updateDto.Description;
         if (updateDto.PromptText != null)
-            entity.PromptText = updateDto.PromptText;
+            entity.Content = updateDto.PromptText;
         if (updateDto.Language != null)
             entity.Language = updateDto.Language;
         if (updateDto.Version.HasValue)
@@ -86,7 +86,7 @@ public class PromptService : IPromptService
         if (updateDto.IsActive.HasValue)
             entity.IsActive = updateDto.IsActive.Value;
 
-        _unitOfWork.Prompts.Update(entity);
+        _unitOfWork.Prompts.UpdateAsync(entity);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
         return _mapper.Map<PromptDto>(entity);
@@ -98,7 +98,7 @@ public class PromptService : IPromptService
         if (entity == null)
             return false;
 
-        _unitOfWork.Prompts.Delete(entity);
+        _unitOfWork.Prompts.DeleteAsync(entity);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
         return true;

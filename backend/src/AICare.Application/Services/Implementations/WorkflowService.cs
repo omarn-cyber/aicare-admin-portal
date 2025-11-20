@@ -78,11 +78,11 @@ public class WorkflowService : IWorkflowService
         if (updateDto.Description != null)
             entity.Description = updateDto.Description;
         if (updateDto.Steps != null)
-            entity.Steps = updateDto.Steps;
+            entity.Description = updateDto.Steps;
         if (updateDto.IsActive.HasValue)
             entity.IsActive = updateDto.IsActive.Value;
 
-        _unitOfWork.Workflows.Update(entity);
+        _unitOfWork.Workflows.UpdateAsync(entity);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
         return _mapper.Map<WorkflowDto>(entity);
@@ -94,7 +94,7 @@ public class WorkflowService : IWorkflowService
         if (entity == null)
             return false;
 
-        _unitOfWork.Workflows.Delete(entity);
+        _unitOfWork.Workflows.DeleteAsync(entity);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
         return true;

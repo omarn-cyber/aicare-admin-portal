@@ -8,27 +8,20 @@ public class WorkflowAssignmentConfiguration : IEntityTypeConfiguration<Workflow
 {
     public void Configure(EntityTypeBuilder<WorkflowAssignment> builder)
     {
-        builder.ToTable("workflow_assignments");
+        builder.ToTable("WorkflowAssignments");
 
+        // Primary key
         builder.HasKey(e => e.Id);
         builder.Property(e => e.Id).ValueGeneratedOnAdd();
 
+        // External identifier
         builder.HasIndex(e => e.AssignmentId).IsUnique();
         builder.Property(e => e.AssignmentId).IsRequired();
 
         builder.Property(e => e.WorkflowId).IsRequired();
-        builder.Property(e => e.IsActive).IsRequired();
+        builder.Property(e => e.UserId);
+        builder.Property(e => e.FacilityId);
         builder.Property(e => e.AssignedAt).IsRequired();
-
-        builder.HasIndex(e => e.WorkflowId);
-        builder.HasIndex(e => e.UserId);
-        builder.HasIndex(e => e.FacilityId);
-        builder.HasIndex(e => new { e.WorkflowId, e.UserId });
-
-        builder.HasOne<Workflow>()
-            .WithMany()
-            .HasForeignKey(e => e.WorkflowId)
-            .HasPrincipalKey(w => w.WorkflowId)
-            .OnDelete(DeleteBehavior.Cascade);
+        builder.Property(e => e.AssignedBy);
     }
 }

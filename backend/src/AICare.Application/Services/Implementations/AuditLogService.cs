@@ -88,7 +88,7 @@ public class AuditLogService : IAuditLogService
         if (updateDto.Timestamp.HasValue)
             entity.Timestamp = updateDto.Timestamp.Value;
 
-        _unitOfWork.AuditLogs.Update(entity);
+        _unitOfWork.AuditLogs.UpdateAsync(entity);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
         return _mapper.Map<AuditLogDto>(entity);
@@ -100,7 +100,7 @@ public class AuditLogService : IAuditLogService
         if (entity == null)
             return false;
 
-        _unitOfWork.AuditLogs.Delete(entity);
+        _unitOfWork.AuditLogs.DeleteAsync(entity);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
         return true;

@@ -86,7 +86,7 @@ public class TokenUsageLogService : ITokenUsageLogService
         if (updateDto.Timestamp.HasValue)
             entity.Timestamp = updateDto.Timestamp.Value;
 
-        _unitOfWork.TokenUsageLogs.Update(entity);
+        _unitOfWork.TokenUsageLogs.UpdateAsync(entity);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
         return _mapper.Map<TokenUsageLogDto>(entity);
@@ -98,7 +98,7 @@ public class TokenUsageLogService : ITokenUsageLogService
         if (entity == null)
             return false;
 
-        _unitOfWork.TokenUsageLogs.Delete(entity);
+        _unitOfWork.TokenUsageLogs.DeleteAsync(entity);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
         return true;

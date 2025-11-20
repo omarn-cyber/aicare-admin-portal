@@ -14,7 +14,7 @@ public static class DependencyInjection
         IConfiguration configuration)
     {
         // Get database provider from configuration
-        var dbProvider = configuration.GetValue<string>("DatabaseProvider") ?? "SqlServer";
+        var dbProvider = configuration["DatabaseProvider"] ?? "SqlServer";
         var connectionString = configuration.GetConnectionString("DefaultConnection")
             ?? throw new InvalidOperationException("Connection string 'DefaultConnection' not found.");
 
@@ -44,7 +44,7 @@ public static class DependencyInjection
             }
 
             // Enable sensitive data logging in development
-            if (configuration.GetValue<bool>("Logging:EnableSensitiveDataLogging"))
+            if (configuration["Logging:EnableSensitiveDataLogging"] == "true")
             {
                 options.EnableSensitiveDataLogging();
             }

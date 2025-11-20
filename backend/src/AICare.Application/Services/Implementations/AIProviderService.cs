@@ -34,7 +34,7 @@ public class AIProviderService : IAIProviderService
 
         if (!string.IsNullOrWhiteSpace(search))
         {
-            items = items.Where(f => f.ProviderName.Contains(search, StringComparison.OrdinalIgnoreCase) || f.Model.Contains(search, StringComparison.OrdinalIgnoreCase));
+            items = items.Where(f => f.Name.Contains(search, StringComparison.OrdinalIgnoreCase) || f.Model.Contains(search, StringComparison.OrdinalIgnoreCase));
         }
 
         var totalCount = items.Count();
@@ -57,7 +57,7 @@ public class AIProviderService : IAIProviderService
     public async Task<AIProviderDto> CreateAsync(CreateAIProviderDto createDto, CancellationToken cancellationToken = default)
     {
         var entity = _mapper.Map<AIProvider>(createDto);
-        entity.AIProviderId = Guid.NewGuid();
+        entity.ProviderId = Guid.NewGuid();
 
         await _unitOfWork.AIProviders.AddAsync(entity, cancellationToken);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
@@ -90,7 +90,7 @@ public class AIProviderService : IAIProviderService
         if (updateDto.IsActive.HasValue)
             entity.IsActive = updateDto.IsActive.Value;
 
-        _unitOfWork.AIProviders.Update(entity);
+        _unitOfWork.AIProviders.UpdateAsync(entity);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
         return _mapper.Map<AIProviderDto>(entity);
@@ -102,7 +102,7 @@ public class AIProviderService : IAIProviderService
         if (entity == null)
             return false;
 
-        _unitOfWork.AIProviders.Delete(entity);
+        _unitOfWork.AIProviders.DeleteAsync(entity);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
         return true;

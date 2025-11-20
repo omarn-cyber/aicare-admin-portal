@@ -8,21 +8,19 @@ public class RoleConfiguration : IEntityTypeConfiguration<Role>
 {
     public void Configure(EntityTypeBuilder<Role> builder)
     {
-        builder.ToTable("roles");
+        builder.ToTable("Roles");
 
+        // Primary key
         builder.HasKey(e => e.Id);
         builder.Property(e => e.Id).ValueGeneratedOnAdd();
 
+        // External identifier
         builder.HasIndex(e => e.RoleId).IsUnique();
         builder.Property(e => e.RoleId).IsRequired();
 
-        builder.Property(e => e.Name).IsRequired().HasMaxLength(100);
-        builder.Property(e => e.Description).HasMaxLength(500);
-        builder.Property(e => e.Permissions).HasColumnType("text");
-        builder.Property(e => e.IsActive).IsRequired();
-        builder.Property(e => e.CreatedAt).IsRequired();
-
-        builder.HasIndex(e => e.Name).IsUnique();
-        builder.HasIndex(e => e.IsActive);
+        builder.Property(e => e.Name).IsRequired().HasMaxLength(500);
+        builder.Property(e => e.Description);
+        builder.Property(e => e.Permissions);
+        builder.Property(e => e.IsSystem).IsRequired();
     }
 }

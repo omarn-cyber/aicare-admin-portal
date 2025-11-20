@@ -80,7 +80,7 @@ public class RoleService : IRoleService
         if (updateDto.IsActive.HasValue)
             entity.IsActive = updateDto.IsActive.Value;
 
-        _unitOfWork.Roles.Update(entity);
+        _unitOfWork.Roles.UpdateAsync(entity);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
         return _mapper.Map<RoleDto>(entity);
@@ -92,7 +92,7 @@ public class RoleService : IRoleService
         if (entity == null)
             return false;
 
-        _unitOfWork.Roles.Delete(entity);
+        _unitOfWork.Roles.DeleteAsync(entity);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
         return true;

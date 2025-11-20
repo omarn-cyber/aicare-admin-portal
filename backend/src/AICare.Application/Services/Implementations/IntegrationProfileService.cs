@@ -84,7 +84,7 @@ public class IntegrationProfileService : IIntegrationProfileService
         if (updateDto.IsActive.HasValue)
             entity.IsActive = updateDto.IsActive.Value;
 
-        _unitOfWork.IntegrationProfiles.Update(entity);
+        _unitOfWork.IntegrationProfiles.UpdateAsync(entity);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
         return _mapper.Map<IntegrationProfileDto>(entity);
@@ -96,7 +96,7 @@ public class IntegrationProfileService : IIntegrationProfileService
         if (entity == null)
             return false;
 
-        _unitOfWork.IntegrationProfiles.Delete(entity);
+        _unitOfWork.IntegrationProfiles.DeleteAsync(entity);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
         return true;

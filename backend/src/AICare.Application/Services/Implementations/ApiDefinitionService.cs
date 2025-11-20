@@ -90,7 +90,7 @@ public class ApiDefinitionService : IApiDefinitionService
         if (updateDto.IsActive.HasValue)
             entity.IsActive = updateDto.IsActive.Value;
 
-        _unitOfWork.ApiDefinitions.Update(entity);
+        _unitOfWork.ApiDefinitions.UpdateAsync(entity);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
         return _mapper.Map<ApiDefinitionDto>(entity);
@@ -102,7 +102,7 @@ public class ApiDefinitionService : IApiDefinitionService
         if (entity == null)
             return false;
 
-        _unitOfWork.ApiDefinitions.Delete(entity);
+        _unitOfWork.ApiDefinitions.DeleteAsync(entity);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
         return true;

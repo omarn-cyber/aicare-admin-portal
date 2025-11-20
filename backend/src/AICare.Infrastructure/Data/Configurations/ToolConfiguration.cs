@@ -8,22 +8,20 @@ public class ToolConfiguration : IEntityTypeConfiguration<Tool>
 {
     public void Configure(EntityTypeBuilder<Tool> builder)
     {
-        builder.ToTable("tools");
+        builder.ToTable("Tools");
 
+        // Primary key
         builder.HasKey(e => e.Id);
         builder.Property(e => e.Id).ValueGeneratedOnAdd();
 
+        // External identifier
         builder.HasIndex(e => e.ToolId).IsUnique();
         builder.Property(e => e.ToolId).IsRequired();
 
-        builder.Property(e => e.Name).IsRequired().HasMaxLength(200);
-        builder.Property(e => e.Description).HasMaxLength(500);
-        builder.Property(e => e.FunctionSchema).IsRequired().HasColumnType("text");
-        builder.Property(e => e.IsActive).IsRequired();
-        builder.Property(e => e.CreatedAt).IsRequired();
-
-        builder.HasIndex(e => e.FacilityId);
-        builder.HasIndex(e => e.Name);
-        builder.HasIndex(e => e.IsActive);
+        builder.Property(e => e.FacilityId);
+        builder.Property(e => e.Name).IsRequired().HasMaxLength(500);
+        builder.Property(e => e.Description);
+        builder.Property(e => e.Type).IsRequired().HasMaxLength(500);
+        builder.Property(e => e.Config);
     }
 }

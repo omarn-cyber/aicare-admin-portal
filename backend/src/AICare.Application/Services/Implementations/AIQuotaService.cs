@@ -53,7 +53,7 @@ public class AIQuotaService : IAIQuotaService
     public async Task<AIQuotaDto> CreateAsync(CreateAIQuotaDto createDto, CancellationToken cancellationToken = default)
     {
         var entity = _mapper.Map<AIQuota>(createDto);
-        entity.AIQuotaId = Guid.NewGuid();
+        entity.QuotaId = Guid.NewGuid();
 
         await _unitOfWork.AIQuotas.AddAsync(entity, cancellationToken);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
@@ -82,7 +82,7 @@ public class AIQuotaService : IAIQuotaService
         if (updateDto.LastReset.HasValue)
             entity.LastReset = updateDto.LastReset.Value;
 
-        _unitOfWork.AIQuotas.Update(entity);
+        _unitOfWork.AIQuotas.UpdateAsync(entity);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
         return _mapper.Map<AIQuotaDto>(entity);
@@ -94,7 +94,7 @@ public class AIQuotaService : IAIQuotaService
         if (entity == null)
             return false;
 
-        _unitOfWork.AIQuotas.Delete(entity);
+        _unitOfWork.AIQuotas.DeleteAsync(entity);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
         return true;

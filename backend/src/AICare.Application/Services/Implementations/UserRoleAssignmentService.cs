@@ -78,7 +78,7 @@ public class UserRoleAssignmentService : IUserRoleAssignmentService
         if (updateDto.AssignedBy.HasValue)
             entity.AssignedBy = updateDto.AssignedBy.Value;
 
-        _unitOfWork.UserRoleAssignments.Update(entity);
+        _unitOfWork.UserRoleAssignments.UpdateAsync(entity);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
         return _mapper.Map<UserRoleAssignmentDto>(entity);
@@ -90,7 +90,7 @@ public class UserRoleAssignmentService : IUserRoleAssignmentService
         if (entity == null)
             return false;
 
-        _unitOfWork.UserRoleAssignments.Delete(entity);
+        _unitOfWork.UserRoleAssignments.DeleteAsync(entity);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
         return true;
